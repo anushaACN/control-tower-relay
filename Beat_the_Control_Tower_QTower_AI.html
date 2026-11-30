@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beat the Control Tower | QTower AI</title>
+<meta name="description" content="Five quick commerce decisions. Forty-five seconds each. Your dashboard against QTower AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script>
+/* ============================================================
+   LAUNCH SETTINGS  (edit these, nothing else needs touching)
+   ------------------------------------------------------------
+   syncUrl      wss:// address of relay.js. Leave "" to sync tabs of one browser only (rehearsal).
+   formEndpoint https:// address that accepts a JSON POST (Apps Script, Make, Zapier, HubSpot, your CRM).
+   playUrl      Public address phones open. Leave "" to use this page’s own address + #play.
+   cohortSize   Seats per deep-dive cohort. Show only what is true.
+   kit          Links for the post-event Takeaway Kit. Leave "" until the assets exist.
+   ============================================================ */
+window.QT_CFG = {
+  roundSeconds: 45,
+  syncUrl: "wss://control-tower-relay.onrender.com",
+  formEndpoint: "",
+  playUrl: "https://anushaACN.github.io/control-tower-relay/Beat_the_Control_Tower_QTower_AI.html",
+  contact: "sandeep@calvinballtech.com",
+  cohortSize: 12,
+  cities: ["Mumbai", "Delhi NCR", "Bengaluru", "Virtual"],
+  kit: { podcast: "", slide: "", askMe: "" }
+};
+</script>
+<style>
+:root{
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --g:linear-gradient(240deg,#E446C8 0%,#8B5CF6 50%,#3B82F6 100%);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{height:100%;background:#fff;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;font-family:var(--font);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1;background:inherit}
+#app{min-height:100%}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+a{color:inherit}
+
+/* ---------- skins: Accenture light, then QTower dark ---------- */
+[data-skin="acn"]{
+  --bg:#FFFFFF;--bg2:#F5F5F7;--card:#FFFFFF;--line:#DDDDE3;--text:#000000;--muted:#55555C;--dim:#6F6F78;
+  --accent:#A100FF;--accent2:#7500C0;--accent3:#460073;--tint:#F3E5FF;
+  --good:#0C7A43;--bad:#C8102E;--warn:#9A5400;--r:2px;--rl:4px;color-scheme:light;
+}
+[data-skin="qt"]{
+  --bg:#05060B;--bg2:#0D0E14;--card:#12131C;--line:#262838;--text:#F5F5F7;--muted:#A8A9BE;--dim:#8A90AE;
+  --accent:#B69CFF;--accent2:#8B5CF6;--accent3:#3B82F6;--tint:rgba(155,123,255,.12);
+  --good:#3FD69A;--bad:#FF6B6B;--warn:#FFB23E;--r:14px;--rl:22px;color-scheme:dark;
+}
+.skin{background:var(--bg);color:var(--text);min-height:100%;position:relative}
+.skin.enter{animation:fadein .4s}
+@keyframes fadein{from{opacity:.2}to{opacity:1}}
+
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:wipe .75s cubic-bezier(.65,0,.2,1) both}
+@keyframes wipe{from{clip-path:circle(0% at 50% 58%)}to{clip-path:circle(150% at 50% 58%)}}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+:focus-visible{outline:3px solid var(--accent,#A100FF);outline-offset:3px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 16px/1.1 var(--font);padding:16px 26px;border:0;border-radius:var(--r);transition:transform .15s,opacity .2s;text-decoration:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:not(:disabled):hover{transform:translateY(-1px)}
+[data-skin="acn"] .btn-p{background:var(--accent);color:#fff}
+[data-skin="qt"] .btn-p{background:var(--g);color:#fff;border-radius:999px}
+.btn-l{background:transparent;color:var(--text);border:1px solid var(--line)}
+[data-skin="qt"] .btn-l{border-radius:999px}
+.chip{display:inline-block;font:700 13px/1 var(--font);padding:6px 10px;border-radius:999px}
+.chip.breach{background:rgba(255,107,107,.15);color:var(--bad)}
+.chip.leak{background:rgba(255,178,62,.16);color:var(--warn)}
+.chip.clear{background:rgba(63,214,154,.15);color:var(--good)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rl)}
+
+/* ---------- brand lockups ---------- */
+.lock{display:flex;align-items:center;gap:14px}
+.wm{font:800 34px/1 var(--font);letter-spacing:-.045em;position:relative;padding-right:14px}
+.wm i{font-style:normal;color:var(--accent);position:absolute;right:0;top:-9px;font-size:22px;letter-spacing:0}
+.lock-x{color:var(--dim);font-size:22px}
+.lock-t{font:600 20px/1 var(--font);color:var(--muted)}
+.lock.qt b{font:800 28px/1 var(--font);letter-spacing:-.02em}
+.ai-pill{font:800 13px/1 var(--font);background:var(--g);color:#fff;padding:5px 9px;border-radius:999px}
+.ph .lock{gap:10px}.ph .lock-t{font-size:15px;white-space:nowrap}.ph .lock-x{font-size:16px}.rtag{white-space:nowrap}
+.ph .wm{font-size:24px}.ph .wm i{font-size:16px;top:-6px}
+.ph .lock.qt b{font-size:22px}
+
+/* ============ HOST STAGE (1920 x 1080 logical) ============ */
+.hostroot{position:relative;height:100vh;overflow:hidden}
+.fit{position:absolute;inset:0;overflow:hidden;background:#000}
+.stage{width:1920px;height:1080px;display:flex;flex-direction:column;position:absolute;left:50%;top:50%;transform-origin:50% 50%;background:var(--bg);color:var(--text);font-size:22px}
+.h-top{height:104px;padding:0 64px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid var(--line);flex:none}
+.h-mid{display:flex;align-items:center;gap:22px}
+.h-mid .rn{font:700 24px/1 var(--font)}
+.h-mid .ra{font:500 22px/1 var(--font);color:var(--muted)}
+.rds{display:flex;gap:8px}
+.rd{width:44px;height:8px;border-radius:4px;background:var(--line)}
+.rd.done{background:var(--accent)}
+.rd.now{background:var(--text)}
+.h-end{display:flex;justify-content:flex-end;align-items:center;gap:20px}
+.h-main{flex:1;min-height:0;padding:34px 64px}
+.h-foot{height:56px;flex:none;padding:0 64px;font-size:18px;color:var(--dim);display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line)}
+.timer{position:relative;width:76px;height:76px}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer circle{fill:none;stroke-width:9}
+.timer .trk{stroke:var(--line)}
+.timer .prg{stroke:var(--accent);stroke-dasharray:276.46;stroke-dashoffset:0;stroke-linecap:round}
+.timer.low .prg{stroke:var(--bad)}
+.timer b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 30px/1 var(--font)}
+.timer.low b{color:var(--bad)}
+.tlab{font:600 18px/1.2 var(--font);color:var(--muted);text-align:right}
+
+/* lobby */
+.lobby{height:100%;display:grid;grid-template-columns:1fr 560px;gap:90px;align-items:center}
+.lobby h1{font:800 132px/.98 var(--font);letter-spacing:-.045em;margin:0 0 30px}
+.lobby .sub{font:500 38px/1.3 var(--font);color:var(--muted);max-width:980px;margin:0 0 44px}
+.lobby .how{display:flex;gap:18px}
+.lobby .how span{border:1px solid var(--text);padding:16px 24px;font:700 26px/1 var(--font)}
+.lobby .joined{margin-top:56px;font:600 30px/1 var(--font);color:var(--muted)}
+.lobby .joined b{font:800 64px/1 var(--font);color:var(--accent);margin-right:12px}
+.qrbox{border:2px solid var(--accent);padding:30px;text-align:center}
+.qrbox #qr{width:300px;height:300px;margin:0 auto 22px;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted)}
+.qrbox #qr img,.qrbox #qr canvas{max-width:100%}
+.qrbox p{margin:0;font:700 24px/1.3 var(--font)}
+.qrbox small{display:block;margin-top:10px;font:500 18px/1.3 var(--font);color:var(--muted);word-break:break-all}
+
+/* vote */
+.v-grid{height:100%;display:grid;grid-template-columns:1030px 1fr;gap:40px}
+.v-q{display:flex;flex-direction:column;min-height:0}
+.v-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}.v-q .area{font:700 21px/1 var(--font);color:var(--accent)}
+.v-q h2{font:800 36px/1.12 var(--font);letter-spacing:-.02em;margin:0 0 22px}
+.v-opts{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
+.o{display:grid;grid-template-columns:58px 1fr;gap:18px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r);font:500 20px/1.28 var(--font)}
+.o b{width:58px;height:58px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font:800 28px/1 var(--font);border-radius:var(--r)}
+.v-cnt{display:flex;align-items:baseline;gap:8px;font:600 20px/1 var(--font);color:var(--muted)}
+.v-cnt b{font:800 34px/1 var(--font);color:var(--text)}
+
+/* BI dashboard (always Accenture-skinned: this is “your world”) */
+.bi{height:100%;border:1px solid var(--line);display:flex;flex-direction:column;background:#fff;color:#000;overflow:hidden;font-size:17px}
+.bi-top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--accent3);color:#fff}
+.bi-top b{font:700 20px/1 var(--font)}
+.bi-top .fl{display:flex;gap:8px}
+.bi-top .fl i{font:500 14px/1 var(--font);font-style:normal;border:1px solid rgba(255,255,255,.4);padding:6px 10px}
+.bi-tabs{display:flex;border-bottom:1px solid var(--line);background:#FAFAFB}
+.bi-tabs span{padding:12px 18px;font:600 16px/1 var(--font);color:#55555C;border-right:1px solid var(--line)}
+.bi-tabs span.on{background:#fff;color:#000;box-shadow:inset 0 -3px 0 var(--accent)}
+.bi-tabs span.off{color:#9A9AA3;font-style:italic;background:repeating-linear-gradient(135deg,#FAFAFB,#FAFAFB 6px,#F1F1F4 6px,#F1F1F4 12px)}
+.bi-body{flex:1;min-height:0;padding:14px;display:grid;gap:12px;align-content:start}
+.krow{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}
+.kpi{border:1px solid var(--line);padding:12px 14px;display:grid;gap:3px;position:relative;min-height:112px;align-content:start}
+.kpi span{font:500 15px/1.2 var(--font);color:#55555C}
+.kpi b{font:800 34px/1.1 var(--font);letter-spacing:-.02em}
+.kpi em{font:600 14px/1 var(--font);font-style:normal;color:#55555C}
+.kpi em.good{color:var(--good)}.kpi em.bad{color:var(--bad)}.kpi em.warn{color:var(--warn)}
+.kpi .sp{position:absolute;right:10px;bottom:10px;opacity:.85}
+.kpi.hero .sp,.kpi.heroalert .sp{display:none}
+.kpi.hero{background:#E8F6EE;border-color:#9ED3B5}
+.kpi.hero b{font-size:54px;color:#0C5F36}
+.kpi.heroalert{background:#FFF0F1;border-color:#F0A3AC}
+.kpi.heroalert b{font-size:40px;color:var(--bad)}
+.tb{width:100%;border-collapse:collapse;font-size:16px}
+.tb th{text-align:left;font:700 13px/1 var(--font);color:#55555C;padding:9px 8px;background:#F5F5F7;border-bottom:1px solid var(--line)}
+.tb td{padding:4px 8px;border-bottom:1px solid #EDEDF0;white-space:nowrap}
+.tb td.n,.tb th.n{text-align:right}
+.tb td .sp{vertical-align:middle}
+.tb .g{color:var(--good)}.tb .w{color:var(--warn)}.tb .r{color:var(--bad)}
+.tb .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#13834A;margin-right:6px}
+.split{display:grid;grid-template-columns:1fr 300px;gap:12px;align-items:start}
+.side{display:grid;gap:12px}
+.pane{border:1px solid var(--line);padding:12px}
+.pane h4{margin:0 0 8px;font:700 16px/1.2 var(--font)}
+.pane p{margin:0;font:500 16px/1.4 var(--font);color:#333}
+.pane.ghost{border-style:dashed;background:repeating-linear-gradient(135deg,#FAFAFB,#FAFAFB 8px,#F3F3F6 8px,#F3F3F6 16px);color:#6F6F78}
+.pane.ghost b{color:#6F6F78}
+.alertbar{background:#FFF0F1;border:1px solid #F0A3AC;color:var(--bad);padding:14px 16px;font:700 21px/1.3 var(--font);display:flex;justify-content:space-between;gap:16px}
+.alertbar span{font:700 17px/1.3 var(--font);white-space:nowrap}
+.wa{background:#E7F5DD;border:1px solid #BFDDAE;padding:12px 14px;font:500 16px/1.4 var(--font);color:#1c3a10}
+.wa b{display:block;font:700 13px/1.2 var(--font);color:#2d6a1a;margin-bottom:4px}
+.bar{height:12px;background:#ECECF0}.bar i{display:block;height:100%;background:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* reveal (QTower dark) */
+.rv{height:100%;display:grid;grid-template-columns:600px 1fr;gap:32px}
+.rv .card{padding:30px}
+.rv h3{margin:0 0 20px;font:700 24px/1.2 var(--font)}
+.dist{display:flex;flex-direction:column;gap:16px}
+.dr{display:grid;grid-template-columns:48px 1fr 92px;gap:14px;align-items:center}
+.dr b{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font:800 24px/1 var(--font)}
+.dr.ok b{background:var(--good);color:#04130C;border-color:transparent}
+.dr.bad b{border-color:var(--bad);color:var(--bad)}
+.dr .tr{height:30px;background:var(--bg2);border-radius:8px;overflow:hidden}
+.dr .fl{display:block;height:100%;border-radius:8px;background:var(--accent2);animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+.dr.ok .fl{background:var(--good)}.dr.bad .fl{background:var(--bad)}
+@keyframes grow{from{width:0!important}}
+.dr em{font:700 24px/1 var(--font);font-style:normal;text-align:right}
+.dr em small{display:block;font:500 14px/1.2 var(--font);color:var(--dim);margin-top:3px}
+.rstat{margin-top:26px;border-top:1px solid var(--line);padding-top:20px;display:grid;gap:14px}
+.rstat div{font:500 22px/1.35 var(--font);color:var(--muted)}
+.rstat b{font:800 34px/1 var(--font);color:var(--text);margin-right:6px}
+.rstat b.bad{color:var(--bad)}
+.ai{display:flex;flex-direction:column;gap:22px;position:relative;overflow:hidden}
+.ai::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--g)}
+.tag{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;font:800 19px/1 var(--font);padding:11px 16px;border-radius:10px;background:rgba(255,178,62,.14);color:var(--warn)}
+.tag.rule{background:var(--tint);color:var(--accent)}
+.tag.guard{background:rgba(255,107,107,.14);color:var(--bad)}
+.ai h2{margin:0;font:800 50px/1.1 var(--font);letter-spacing:-.025em;max-width:1050px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.cols h4{margin:0 0 14px;font:700 20px/1 var(--font);color:var(--dim)}
+.cols ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.cols li{font:500 27px/1.3 var(--font);padding-left:24px;position:relative}
+.cols li::before{content:"";position:absolute;left:0;top:.55em;width:10px;height:10px;border-radius:50%;background:var(--accent2)}
+.cols .fnd li::before{background:var(--bad)}
+.impact{margin-top:auto;border-top:1px solid var(--line);padding-top:22px;display:grid;gap:14px}
+.imp-r{display:grid;grid-template-columns:150px 1fr 150px;gap:16px;align-items:center;font:600 20px/1 var(--font);color:var(--muted)}
+.imp-r .tr{height:26px;background:var(--bg2);border-radius:8px;overflow:hidden}
+.imp-r .fl{display:block;height:100%;border-radius:8px;animation:grow 1.1s .25s cubic-bezier(.2,.8,.2,1) both}
+.imp-r.risk .fl{background:var(--bad)}.imp-r.won .fl{background:var(--good)}
+.imp-r b{font:800 28px/1 var(--font);color:var(--text);text-align:right}
+.imp-n{font:500 22px/1.4 var(--font);color:var(--muted)}
+
+/* final */
+.fn{height:100%;display:grid;grid-template-columns:1fr 620px;gap:48px}
+.fn .big{font:800 96px/1 var(--font);letter-spacing:-.04em;margin:0 0 18px}
+.fn .big span{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fn .lead{font:500 30px/1.35 var(--font);color:var(--muted);margin:0 0 34px;max-width:1000px}
+.fn table{width:100%;border-collapse:collapse;font-size:22px}
+.fn th{text-align:left;font:700 17px/1 var(--font);color:var(--dim);padding:0 0 12px}
+.fn td{padding:13px 0;border-top:1px solid var(--line)}
+.fn td.n,.fn th.n{text-align:right}
+.lb{padding:28px}.lb h3{margin:0 0 16px;font:700 24px/1 var(--font)}
+.lb ol{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.lb li{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;font:600 22px/1.2 var(--font)}
+.lb li i{font:800 20px/1 var(--font);font-style:normal;color:var(--accent)}
+.lb li small{display:block;font:500 16px/1.2 var(--font);color:var(--dim)}
+.cta-host{margin-top:22px;padding:28px;display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:center}
+.cta-host #qr2{width:200px;height:200px;background:#fff;padding:8px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#000;font-size:14px;text-align:center}
+.cta-host #qr2 img,.cta-host #qr2 canvas{max-width:100%}
+.cta-host h3{margin:0 0 8px;font:800 30px/1.15 var(--font)}
+.cta-host p{margin:0;font:500 20px/1.35 var(--font);color:var(--muted)}
+
+/* host control bar (outside the stage) */
+.ctl{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:8px;background:rgba(20,20,26,.94);border:1px solid #3a3a46;border-radius:999px;padding:8px 10px;color:#ddd;font:600 13px/1 var(--font);transition:opacity .3s;max-width:calc(100vw - 20px);flex-wrap:wrap;justify-content:center}
+.ctl.hide{opacity:0;pointer-events:none}
+.ctl button{background:#2a2a35;color:#fff;border:0;border-radius:999px;padding:10px 14px;font:600 13px/1 var(--font)}
+.ctl button.go{background:#A100FF;font-weight:800;padding:11px 18px}
+.ctl .st{padding:0 8px;color:#b9b9c6;max-width:340px}
+.ctl .st.warn{color:#FFB23E}
+
+/* ============ PHONE ============ */
+.ph{max-width:520px;margin:0 auto;padding:18px 20px 40px;display:flex;flex-direction:column;gap:16px;min-height:100%}
+.ph-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.rtag{font:700 13px/1 var(--font);color:var(--muted)}
+.ph-t{font:800 40px/1.05 var(--font);letter-spacing:-.035em;margin:10px 0 0}
+.ph-s{font:500 18px/1.45 var(--font);color:var(--muted);margin:0}
+.ph label{display:grid;gap:6px;font:600 14px/1.2 var(--font);color:var(--muted)}
+.ph input[type=text],.ph input[type=email],.ph input[type=tel]{font:500 18px/1.2 var(--font);padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--text);width:100%}
+.ph input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--tint)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:600 14px/1 var(--font);padding:11px 14px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:var(--r)}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chk{display:flex!important;gap:10px;align-items:flex-start;font:500 14px/1.4 var(--font)!important}
+.chk input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent)}
+.fine{font:500 13px/1.45 var(--font);color:var(--dim);margin:0}
+.err{font:600 14px/1.4 var(--font);color:var(--bad);margin:0}
+.tbar{height:6px;background:var(--line);overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left}
+.tbar.low i{background:var(--bad)}
+.tnum{display:flex;justify-content:space-between;align-items:baseline;font:600 14px/1 var(--font);color:var(--muted)}
+.tnum b{font:800 26px/1 var(--font);color:var(--text)}
+.ph-q{font:800 26px/1.15 var(--font);letter-spacing:-.02em;margin:0}
+.ph-qq{font:500 18px/1.45 var(--font);margin:0;color:var(--text)}
+.lookup{font:600 15px/1.4 var(--font);color:var(--accent);margin:0;display:flex;gap:8px;align-items:center}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.facts div{border:1px solid var(--line);padding:10px 12px;display:grid;gap:3px}
+.facts span{font:500 12px/1.2 var(--font);color:var(--muted)}
+.facts b{font:800 20px/1.1 var(--font)}
+.facts b.good{color:var(--good)}.facts b.warn{color:var(--warn)}.facts b.bad{color:var(--bad)}
+.ph details{border:1px solid var(--line);padding:10px 12px;font:500 14px/1.4 var(--font)}
+.ph summary{font:700 14px/1.2 var(--font);cursor:pointer}
+.ph details table{width:100%;margin-top:8px;border-collapse:collapse;font-size:13px}
+.ph details td{padding:3px 0;border-bottom:1px solid var(--line)}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;text-align:left;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--text);font:500 16px/1.4 var(--font);width:100%;transition:background .15s,border-color .15s}
+.opt b{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--bg2);border:1px solid var(--line);font:800 20px/1 var(--font);border-radius:var(--r)}
+.opt.sel{border-color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt.sel b{background:var(--accent);border-color:var(--accent);color:#fff}
+.note{font:600 14px/1.4 var(--font);color:var(--muted);margin:0;min-height:20px}
+.wait{margin:auto 0;text-align:center;display:grid;gap:14px;justify-items:center;padding:30px 0}
+.wait h2{font:800 32px/1.1 var(--font);letter-spacing:-.03em;margin:0}
+.pulse{width:14px;height:14px;border-radius:50%;background:var(--accent);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(161,0,255,.45)}100%{box-shadow:0 0 0 22px rgba(161,0,255,0)}}
+.pick{display:flex;align-items:center;gap:14px}
+.pick .l{width:56px;height:56px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--bg2);border:1px solid var(--line);font:800 28px/1 var(--font)}
+.pick span{font:500 14px/1.3 var(--font);color:var(--muted);display:block}
+.verdict{border-radius:var(--rl);padding:16px;display:grid;gap:6px;border:1px solid}
+.verdict.breach{background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.45)}
+.verdict.leak{background:rgba(255,178,62,.1);border-color:rgba(255,178,62,.45)}
+.verdict.clear{background:rgba(63,214,154,.1);border-color:rgba(63,214,154,.45)}
+.verdict b{font:800 14px/1.2 var(--font);letter-spacing:.02em}
+.verdict.breach b{color:var(--bad)}.verdict.leak b{color:var(--warn)}.verdict.clear b{color:var(--good)}
+.verdict p{margin:0;font:600 16px/1.4 var(--font)}
+.why{font:500 16px/1.5 var(--font);color:var(--muted);margin:0}
+.aicard{padding:18px;display:grid;gap:12px;position:relative;overflow:hidden}
+.aicard::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--g)}
+.aicard h3{margin:0;font:800 20px/1.2 var(--font);letter-spacing:-.01em}
+.aicard ul{margin:0;padding-left:18px;display:grid;gap:6px;font:500 15px/1.4 var(--font);color:var(--muted)}
+.aicard .ln{font:700 15px/1.4 var(--font);color:var(--good)}
+.score{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.score div{border:1px solid var(--line);border-radius:var(--r);padding:12px 10px;display:grid;gap:4px;text-align:center}
+.score span{font:600 12px/1.2 var(--font);color:var(--muted)}
+.score b{font:800 20px/1.1 var(--font)}
+.score .gap b{color:var(--bad)}.score .gap.z b{color:var(--good)}
+.run{font:500 14px/1.45 var(--font);color:var(--muted);margin:0}
+.run b{color:var(--text)}
+.fin-num{font:800 56px/1 var(--font);letter-spacing:-.04em}
+.fin-num span{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fin-p{font:500 18px/1.5 var(--font);color:var(--muted);margin:0}
+.fin-p b{color:var(--text)}
+.rank{display:flex;gap:10px;flex-wrap:wrap}
+.rank span{font:700 14px/1 var(--font);padding:10px 12px;border-radius:999px;background:var(--tint);color:var(--accent)}
+.rrows{display:grid;gap:0;border:1px solid var(--line);border-radius:var(--rl);overflow:hidden}
+.rrow{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:12px 14px;border-top:1px solid var(--line);font:500 14px/1.3 var(--font);align-items:center}
+.rrow:first-child{border-top:0}
+.rrow small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.rrow b{font:700 14px/1 var(--font);text-align:right}
+.cta{padding:20px;display:grid;gap:14px;border-radius:var(--rl)}
+.cta h3{margin:0;font:800 24px/1.15 var(--font);letter-spacing:-.02em}
+.cta p{margin:0;font:500 15px/1.5 var(--font);color:var(--muted)}
+.kit{display:grid;gap:10px}
+.kit a,.kit span.k{display:flex;justify-content:space-between;align-items:center;padding:14px;border:1px solid var(--line);border-radius:var(--r);text-decoration:none;font:600 15px/1.2 var(--font)}
+.kit span.k{color:var(--dim)}
+.credit{font:500 12px/1.4 var(--font);color:var(--dim);text-align:center;margin-top:auto;padding-top:10px}
+
+/* landing + demo */
+.land{max-width:960px;margin:0 auto;padding:56px 28px;display:grid;gap:26px}
+.land h1{font:800 clamp(40px,7vw,84px)/1 var(--font);letter-spacing:-.045em;margin:18px 0 0}
+.land p.s{font:500 20px/1.5 var(--font);color:var(--muted);margin:0;max-width:640px}
+.land .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.land .grid a{display:grid;gap:8px;padding:22px;border:1px solid var(--line);text-decoration:none;border-radius:var(--r)}
+.land .grid a:hover{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.land .grid b{font:800 22px/1.1 var(--font)}
+.land .grid span{font:500 15px/1.4 var(--font);color:var(--muted)}
+.land .tgl{display:flex;gap:10px;align-items:center;font:600 15px/1 var(--font);color:var(--muted)}
+.demo{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;height:100vh;padding:14px;background:#14141A;align-items:center}
+.demo .hw{position:relative;aspect-ratio:16/9;width:100%;max-height:calc(100vh - 28px);border-radius:10px;overflow:hidden}
+.demo .hostroot{height:100%}
+.demo .ctl{position:absolute;bottom:8px;max-width:96%}
+.pf{width:380px;height:min(780px,calc(100vh - 28px));border:9px solid #000;border-radius:38px;overflow:hidden;background:#000;justify-self:center}
+.pf .skin{height:100%;overflow:auto}
+@media (max-width:1100px){.demo{grid-template-columns:1fr;height:auto}.pf{height:760px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="qg" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E446C8"/><stop offset=".5" stop-color="#8B5CF6"/><stop offset="1" stop-color="#3B82F6"/></linearGradient>
+  <symbol id="qmark" viewBox="0 0 32 32"><circle cx="15" cy="15" r="10.5" fill="none" stroke="url(#qg)" stroke-width="4"/><rect x="21" y="19" width="5" height="11" rx="1.6" fill="#FFB23E"/></symbol></defs>
+</svg>
+<div id="app"></div>
+
+<script>
+(function(){
+"use strict";
+const CFG = Object.assign({roundSeconds:45,syncUrl:"",formEndpoint:"",playUrl:"",contact:"",cohortSize:12,cities:[],kit:{},channel:"qtower-beat-the-control-tower"}, window.QT_CFG||{});
+const RM = window.matchMedia("(prefers-reduced-motion: reduce)");
+const $ = (s,r)=>(r||document).querySelector(s);
+const esc = s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rid = ()=>Math.random().toString(36).slice(2,10);
+const f1 = n=>(Math.round(n*10)/10).toFixed(1);
+const rs = n=>(n<0?"−":"")+"₹"+f1(Math.abs(n))+"L";
+const rsBig = n=>Math.abs(n)>=100?(n<0?"−":"")+"₹"+(Math.abs(n)/100).toFixed(2)+" Cr":rs(n);
+const load = k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const save = (k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const LET = "ABCD";
+
+/* ---------- brand mode: real names (as briefed) or fictional (as on the website) ---------- */
+let BRAND = (load("qt-brand")||"real");
+const BR = [["Oreo Original 120g","Tarang Cream Biscuit 120g"],["Cadbury Silk 150g","Tarang Silk 150g"],["Cadbury Silk","Tarang Silk"],["Bournvita 500g","Tarang Malt Drink 500g"]];
+const T = s=>{ s=String(s); if(BRAND!=="neutral") return s; for(const [a,b] of BR) s=s.split(a).join(b); return s; };
+
+/* ---------- scenario data ----------
+   rec = value recovered (₹ lakh), cost = cost of the action (₹ lakh), kind = breach | leak | null.
+   QTower AI figures are from the launch plan. The figures on the other options are working assumptions:
+   validate them with the CalvinBall data team before the event. */
+const HOSKOTE_FREE = 4900, BLINKIT_BUFFER = 1200, ZEPTO_SHORT = 2650;
+const SC = [
+ { name:"The National Average Trap", area:"OSA and search rank",
+   q:"You have 10 minutes before your morning review. Where do you send your supply team?",
+   facts:[["National fill rate","92%","good"],["Target","90%",""],["Oreo Original 120g at Hoskote","11,800 units",""],["Bengaluru Blinkit stores","181",""]],
+   opts:[
+    {t:"Nowhere. National Fill is 92% and Hoskote has plenty of stock.",rec:0,cost:0,kind:"leak",flag:"41 stores stay under Blinkit’s 80% search-demotion floor",why:"The 92% average hides Bengaluru at 72%. Nothing moves, and search rank keeps decaying."},
+    {t:"Run a flat 10% top-up across all 181 Bengaluru Blinkit stores.",rec:6.2,cost:1.4,kind:"breach",flag:"Zepto’s Thursday PO buffer is not ring-fenced",why:"Most units land in stores that were already healthy. The 41 East stores still run short and the Zepto buffer is exposed."},
+    {t:"Push 4,240 units into the Bengaluru East Feeder Hub before the 18:00 dock slot to cover 41 East Bengaluru dark stores, while ring-fencing 2,100 units for Thursday’s Zepto PO.",rec:31.5,cost:0,kind:null,why:"Targeted, inside the dock slot, and the Zepto PO stays protected."},
+    {t:"Wait for Monday’s weekly replenishment cycle to smooth it out.",rec:2.0,cost:0,kind:"leak",flag:"Misses the 18:00 dock slot, rank decay continues",why:"By Monday the East belt has lost another weekend of search visibility."}],
+   correct:2,
+   ai:{tag:"18:00 dock slot cut-off",tk:"clock",head:"Route 4,240 units to the East Feeder Hub before 18:00",
+     finds:["41 East Bengaluru dark stores (Whitefield, Marathahalli, Bellandur belt) at 64% fill for 9 days","Below Blinkit’s 80% search-demotion floor, so rank is already decaying"],
+     acts:["Route 4,240 units to the Bengaluru East Feeder Hub","Lock FEFO expiry on the dispatch","Protect the 2,100-unit Zepto buffer for Thursday’s PO"],
+     risk:38.4,rec:31.5,riskL:"At risk",recL:"Recovered",line:"₹38.4L at risk → ₹31.5L recovered (82%)",note:"Halts further search-rank decay."},
+   cityRows:[["Delhi NCR",96],["Mumbai",95],["Bengaluru",72],["Hyderabad",95],["Chennai",94],["Pune",96],["Kolkata",93],["Ahmedabad",97],["Jaipur",96],["Lucknow",95],["Chandigarh",97],["Kochi",94],["Indore",96],["Nagpur",95],["Coimbatore",96],["Bhubaneswar",93],["Guwahati",94],["Surat",97]] },
+
+ { name:"The Rival Price Trap", area:"Pricing and margin guardrails",
+   q:"Your Sales team is panicking on WhatsApp. How do you respond before the 14:00 price file locks?",
+   facts:[["Rival 150g bar","₹155","bad"],["Cadbury Silk 150g","₹180",""],["Trade budget left","₹3.2L",""],["Net margin floor","28%",""]],
+   opts:[
+    {t:"Match ₹155 across all 181 Blinkit stores immediately to defend share.",rec:20.5,cost:11.4,kind:"breach",flag:"Net margin falls to 24.1%, below the 28% floor. ₹3.65L spend breaks the ₹3.2L budget",why:"Share is defended, but at a price Finance will not sign and a budget that does not exist."},
+    {t:"Drop price by ₹15 across all 181 stores and stack it on top of the live Silk promo.",rec:18.0,cost:10.6,kind:"breach",flag:"Promo stacking pushes margin under the 28% floor and spend over budget",why:"Two discounts on one shelf. 107 stable stores get a price cut they did not need."},
+    {t:"Hold ₹180 and do nothing. Never chase a rival’s price cut.",rec:6.0,cost:0,kind:"leak",flag:"74 stores keep losing offtake (down 19%)",why:"No breach, but the 74 affected stores keep bleeding while the weekend peak approaches."},
+    {t:"Deploy ₹15 targeted defensive support only in the 74 affected dark stores, pause the overlapping Silk promo to prevent stacking, and trigger a 50:50 co-funding ask to the Blinkit Category Manager.",rec:33.3,cost:1.49,kind:null,why:"Targeted, inside the margin floor and the budget, with the platform sharing the cost."}],
+   correct:3,
+   ai:{tag:"Guardrail check",tk:"guard",head:"₹15 targeted support in 74 stores, margin held at 30.2%",
+     finds:["74 stores where offtake fell 19%. 107 stable stores need nothing","Finance floor: 28% net margin and ₹3.2L trade budget left, in a tab your price tracker never sees"],
+     acts:["₹15 targeted support in the 74 affected stores","Pause the overlapping Silk promo, no stacking","Draft the 50:50 co-funding ask to the Blinkit Category Manager"],
+     risk:46.2,rec:33.3,riskL:"Exposure",recL:"Recovered",line:"₹46.2L exposure → ₹33.3L recovered at ₹1.49L net cost",note:"Zero margin breach."} },
+
+ { name:"Bidding on Empty Shelves", area:"ROAS and inventory-linked media",
+   q:"ROAS is beating target and the weekend peak is coming. What’s your call?",
+   facts:[["Blinkit Bengaluru sponsored search ROAS","3.1x","good"],["Target","3.0x",""],["Agency ask","+20% weekend spend",""],["Inventory column","Not shown","warn"]],
+   opts:[
+    {t:"Approve the +20% increase. 3.1x beats the 3.0x floor.",rec:0,cost:1.0,kind:"breach",flag:"Extra spend lands on 22 stores with zero stock",why:"More money into clicks that can never convert, because the shelf is empty."},
+    {t:"Keep converting stores live, auto-pause bids on 22 Bellandur and HSR dark stores with zero stock, shift budget to in-stock Koramangala pods, and set an inventory-triggered auto-resume.",rec:4.8,cost:0,kind:null,why:"Waste stopped on 22 stores, converting stores untouched, and the rule resumes bids when stock returns."},
+    {t:"Pause the entire Blinkit campaign to protect monthly budget.",rec:4.8,cost:6.3,kind:"leak",flag:"Converting stores lose the weekend peak",why:"The waste stops, but so do the sales from every store that was converting."},
+    {t:"Ask the agency to refresh the ad creative first.",rec:0,cost:0.6,kind:"leak",flag:"Creative cannot convert shoppers on an empty shelf",why:"A better ad on an empty shelf is still an empty shelf. The burn continues."}],
+   correct:1,
+   ai:{tag:"Tier 1 standing rule: runs on your rule",tk:"rule",head:"Pause bids on 22 empty stores. Keep the rest live.",
+     finds:["Hourly campaign spend joined to dark-store frontend inventory","22 stores across Bellandur and HSR out of stock for 5+ days, burning paid clicks at 0% conversion"],
+     acts:["Pause bids only on those 22 stores","Shift spend to in-stock Koramangala pods","Auto-resume bids when inventory returns"],
+     risk:4.8,rec:4.8,riskL:"Wasted spend",recL:"Stopped",line:"₹4.8L wasted spend stopped immediately",note:"₹14.4L run-rate protected, zero loss to converting stores."} },
+
+ { name:"The Silent Killer", area:"Ghost stock",
+   q:"Everything on this Zepto inventory screen is green. What do you do?",
+   facts:[["Bournvita 500g","₹255 MRP",""],["In-stock","100%","good"],["Units on hand","580 across 24 stores",""],["Alerts and reorder flags","0",""]],
+   opts:[
+    {t:"Trigger a verified cycle count at those 24 dark stores, hold any write-off until counted so the shortfall remains claimable, and release the blocked reorder trigger.",rec:10.9,cost:0,kind:null,why:"Counts first, claims stay valid, and replenishment restarts."},
+    {t:"Move on. 100% availability means zero action needed.",rec:0,cost:0,kind:"leak",flag:"Ghost stock keeps blocking automated reorders",why:"The screen is green because the ledger says so. Nobody has counted the shelf."},
+    {t:"Write off the 580 units immediately to force a fresh order.",rec:6.4,cost:1.48,kind:"breach",flag:"Blind write-off forfeits the claim on 580 units (₹1.48L at MRP)",why:"Reorders restart, but the shortfall is no longer claimable and the loss is yours."},
+    {t:"Launch a 15% discount to clear the 580 units faster.",rec:0,cost:0.4,kind:"breach",flag:"Discounting stock that is not on the shelf",why:"You cannot clear units that nobody can find."}],
+   correct:0,
+   ai:{tag:"Last Sale Date overlay",tk:"clock",head:"Count before you write off. Release the blocked reorder.",
+     finds:["All 580 units show zero sales in 9 days","Classic ghost stock: it blocks automated reorders while the screen stays green"],
+     acts:["Refuse a blind write-off, so the claim stays valid","Verified cycle count at the 24 dark stores","Release the blocked reorder trigger"],
+     risk:11.8,rec:10.9,riskL:"30-day revenue at risk",recL:"Recovered",line:"₹11.8L 30-day revenue at risk → ₹10.9L recovered (92%)",note:"Unblocks automated replenishment."} },
+
+ { name:"The 6 PM Penalty Cliff", area:"Cross-platform PO versus buffer",
+   q:"It’s 4:30 PM and the Zepto ASN appointment closes at 18:00. What do you authorize?",
+   facts:[["Zepto PO #8830254","6,800 ordered",""],["Confirmed","4,150 (61% fill)","warn"],["Hoskote free units","4,900",""],["Blinkit safety buffer","1,200",""]],
+   opts:[
+    {t:"Ship the 61% confirmed fill. Keep all 4,900 free units safe for Blinkit.",rec:0,cost:0,kind:"breach",flag:"A second fill miss below 90% forfeits the ₹19.0L JBP rebate",why:"Blinkit stays comfortable. The ₹19.0L rebate and the short PO revenue are gone."},
+    {t:"Dispute Zepto’s 61% fill calculation to buy time.",rec:0,cost:0,kind:"breach",flag:"The dispute fails: GRN matches Zepto’s count",why:"The numbers match, the ASN window closes at 18:00, and nothing ships."},
+    {t:"Ship the 2,650 short units to Zepto before the 18:00 ASN cut-off to hit 100% fill, keeping Blinkit above its 1,200 floor.",rec:38.7,cost:2.1,kind:null,why:"100% fill, the rebate protected, and Blinkit still clear of its safety buffer."},
+    {t:"Split the difference and ship 1,000 extra units tomorrow morning.",rec:5.1,cost:0.8,kind:"leak",flag:"Misses the 18:00 ASN cut-off, rebate still forfeited",why:"Half a fix after the window closes. The fill-rate miss is already on the record."}],
+   correct:2,
+   ai:{tag:"6 PM penalty cliff",tk:"clock",head:"Dispatch the 2,650 short units before 18:00",
+     finds:["JBP supply term: a second consecutive fill miss below 90% forfeits the ₹19.0L quarterly rebate","GRN matches Zepto’s count, so a dispute cannot win"],
+     acts:["Prove Hoskote can ship all 2,650 short units and still leave Blinkit "+(HOSKOTE_FREE-ZEPTO_SHORT).toLocaleString("en-IN")+" units, above its 1,200 floor","Dispatch the ASN before the 18:00 cut-off"],
+     risk:38.7,rec:38.7,riskL:"Rebate + PO revenue",recL:"Secured",line:"₹19.0L JBP rebate protected + ₹19.7L PO revenue secured, for ₹2.1L expedite cost",note:""} }
+];
+const netOf = o=>o.rec-o.cost;
+const AI_NETS = SC.map(s=>netOf(s.opts[s.correct]));
+const aiTotal = n=>AI_NETS.slice(0,n==null?SC.length:n).reduce((a,b)=>a+b,0);
+function roundResult(i,c){
+  const s=SC[i];
+  if(c==null) return {c:null,net:0,kind:"leak",flag:"No decision before the cut-off",why:"The clock ran out. Dashboards don’t wait, and neither do dock slots.",ok:false};
+  const o=s.opts[c];
+  return {c,net:netOf(o),kind:o.kind,flag:o.flag||"",why:o.why,ok:c===s.correct};
+}
+function totalFor(v,n){ let net=0,trips=0; for(let i=0;i<n;i++){ const r=roundResult(i,v[i]); net+=r.net; if(r.kind==="breach")trips++; } return {net,trips}; }
+
+/* ---------- BI dashboard pieces (the "your world" view) ---------- */
+const sp=(seed,col,w,h,up)=>{w=w||110;h=h||30;up=up||0;let x=seed*7919+13,p=[];for(let i=0;i<14;i++){x=(x*9301+49297)%233280;const r=x/233280;p.push((i/13*(w-4)+2).toFixed(1)+","+(h-3-((r*.55)+(up*i/13))*(h-6)).toFixed(1));}return `<svg class="sp" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${p.join(" ")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/></svg>`;};
+const kpi=(l,v,d,tone,seed,cls)=>`<div class="kpi ${cls||""}"><span>${l}</span><b>${v}</b><em class="${tone||""}">${d||""}</em>${sp(seed||3,tone==="bad"?"#C8102E":"#A100FF")}</div>`;
+const bihead=(title,tabs,on)=>`<div class="bi-top"><b>${title}</b><span class="fl"><i>Last 7 days</i><i>All platforms</i><i>All categories</i><i>Export</i></span></div><div class="bi-tabs">${tabs.map((t,i)=>`<span class="${i===on?"on":""}${/not linked/.test(t)?" off":""}">${t}</span>`).join("")}</div>`;
+const tbl=(cols,rows,hl)=>`<table class="tb"><thead><tr>${cols.map((c,i)=>`<th class="${i>0?"n":""}">${c}</th>`).join("")}</tr></thead><tbody>${rows.map((r,i)=>`<tr${hl===i?' style="background:#FBF6FF"':""}>${r.map((c,j)=>`<td class="${j>0?"n":""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+const BI = {
+ 0(){ const rows=SC[0].cityRows.map((r,i)=>{const f=r[1];const cls=f<80?"w":"g";return [r[0],r[0]==="Bengaluru"?"181":String(60+((i*37)%110)),`<span class="${cls}">${f}%</span>`,(8+((i*5)%9)).toFixed(1),sp(i+2,"#A100FF",70,18,.2)];});
+  return bihead("Commercial Performance Hub",["Fill and availability","Open POs","Platform scorecard","Forecast accuracy"],0)+
+  `<div class="bi-body"><div class="krow">${kpi("National Fill Rate","92%","Target: 90%","good",5,"hero")}${kpi("OTIF","94.1%","+0.4 pts","good",8)}${kpi("Open POs","312","−18 vs LW","",11)}${kpi("Avg days of cover","11.4","+0.6","",14)}${kpi("Forecast accuracy","81%","−1.2 pts","warn",17)}</div>
+  <div class="split"><div class="pane" style="padding:0">${tbl(["City","Dark stores","Fill %","Days cover","7-day"],rows)}</div>
+  <div class="side"><div class="pane"><h4>Hoskote mother warehouse</h4><p>${T("Oreo Original 120g")}</p><b style="font:800 34px/1.2 var(--font)">11,800</b> units<div class="bar" style="margin-top:10px"><i style="width:78%"></i></div></div><div class="pane"><h4>Filters applied</h4><p>Region: All. Channel: Quick commerce. Pack: 120g. Compare: last week.</p></div><div class="pane"><h4>Data refreshed</h4><p>Today 06:10. Source: platform POs and WMS.</p></div></div></div></div>`; },
+ 1(){ return bihead("Commercial Performance Hub",["Price tracker","Promo calendar","Share of shelf","Finance (not linked)"],0)+
+  `<div class="bi-body"><div class="alertbar"><div>${T("Rival 150g chocolate bar dropped to ₹155 vs. Cadbury Silk 150g at ₹180 across Blinkit Bengaluru")}</div><span>Price file locks 14:00</span></div>
+  <div class="split"><div class="pane" style="padding:0">${tbl(["SKU","Our price","Rival","Gap","Offtake 7d","Trend"],[
+   [T("Cadbury Silk 150g"),"₹180","₹155","<span class='r'>+₹25</span>","<span class='r'>−19%</span>",sp(2,"#C8102E",70,18)],
+   ["Rival 150g chocolate bar","₹155","—","—","+12%",sp(5,"#A100FF",70,18,.4)],
+   [T("Cadbury Silk 60g"),"₹85","₹82","+₹3","−2%",sp(7,"#A100FF",70,18)],
+   ["Rival 100g bar","₹95","₹95","₹0","+1%",sp(9,"#A100FF",70,18)],
+   ["Gift pack 200g","₹299","₹289","+₹10","−4%",sp(12,"#A100FF",70,18)],
+   ["Rival gift pack 200g","₹289","—","—","+3%",sp(15,"#A100FF",70,18)]],0)}
+  <div class="krow" style="margin-top:12px">${kpi("Stores tracked","181","Blinkit Bengaluru","",4)}${kpi("Live promos","3","Silk promo active","",9)}${kpi("Price index vs rival","116","+16","bad",13)}</div></div>
+  <div class="side"><div class="wa"><b>Sales team, WhatsApp, 13:12</b>Rival is at 155!! Are we matching?? Need an answer before the file locks</div><div class="pane ghost"><h4>Finance tab (not linked)</h4><p>Trade budget left: <b>₹3.2L</b></p><p>Net margin floor: <b>28%</b></p><p style="margin-top:6px;font-size:12px">Open the Finance tab separately to check.</p></div></div></div></div>`; },
+ 2(){ return bihead("Performance Marketing Report",["Sponsored search","Display","Creative","Agency notes"],0)+
+  `<div class="bi-body"><div class="krow">${kpi("Blinkit Bengaluru sponsored search ROAS","3.1x","Target: 3.0x","good",6,"hero")}${kpi("Spend (7d)","₹18.6L","+9%","",10)}${kpi("Orders","41,200","+12%","good",13)}${kpi("CPC","₹7.4","−0.3","good",16)}</div>
+  <div class="split"><div class="pane" style="padding:0">${tbl(["Campaign","Spend","Clicks","Orders","ROAS"],[
+   ["Chocolate bars, generic","₹3.9L","61,400","8,900","3.4x"],["Biscuits, brand terms","₹3.1L","52,100","8,200","3.6x"],["Malt drinks, category","₹2.6L","38,800","5,900","2.7x"],["Festive gifting","₹2.4L","29,300","4,700","3.2x"],["Competitor conquesting","₹1.9L","24,700","3,100","2.4x"],["Snacking, generic","₹1.8L","25,600","4,400","3.5x"],["Cookies, brand terms","₹1.5L","21,200","3,600","3.3x"],["Gifting, display","₹1.4L","17,900","2,400","2.8x"]])}</div>
+  <div class="side"><div class="pane"><h4>Agency recommendation</h4><p>ROAS is above target. Scale weekend spend by <b>+20%</b> to capture peak demand.</p></div><div class="pane"><h4>ROAS, last 14 days</h4>${sp(4,"#A100FF",250,60,.3)}</div></div></div></div>`; },
+ 3(){ const base=[24,25,23,26,22,24,25,24,23,27,24,22,25,24,26,23,24,25,22,24,26,23,24],names=["Koramangala","HSR","Indiranagar","Whitefield","Marathahalli","Bellandur","JP Nagar","Jayanagar","BTM","Hebbal","Yelahanka","Electronic City","Sarjapur","Banashankari","Malleshwaram","Rajajinagar","Domlur","Kalyan Nagar","HBR","Hoodi","Basavanagudi","Vijayanagar","KR Puram","Bommanahalli"];
+  const sum=base.reduce((a,b)=>a+b,0);base.push(580-sum);
+  const rows=names.map((n,i)=>[n,String(base[i]),"<span class='g'><span class='dot'></span>100%</span>"]);
+  return bihead("Zepto Inventory Health",["Availability","Reorders","Expiry","Alerts"],0)+
+  `<div class="bi-body"><div class="krow">${kpi(T("Bournvita 500g")+" in-stock","100%","All 24 stores","good",5,"hero")}${kpi("Units on hand","580","","",9)}${kpi("Alerts","0","None","good",12)}${kpi("Reorder flags","0","None","good",15)}${kpi("MRP","₹255","","",18)}</div>
+  <div class="two"><div class="pane" style="padding:0">${tbl(["Store","On hand","In-stock"],rows.slice(0,12))}</div><div class="pane" style="padding:0">${tbl(["Store","On hand","In-stock"],rows.slice(12))}</div></div></div>`; },
+ 4(){ return bihead("Supply Control Room",["Purchase orders","ASN appointments","Warehouse stock","Penalties"],0)+
+  `<div class="bi-body"><div class="krow">${kpi("Zepto Mother Hub PO #8830254","6,800","ordered","",4)}${kpi("Confirmed","4,150","61% fill","warn",8,"heroalert")}${kpi("Hoskote free units",HOSKOTE_FREE.toLocaleString("en-IN"),"","",12)}${kpi("Blinkit safety buffer",BLINKIT_BUFFER.toLocaleString("en-IN"),"","",16)}</div>
+  <div class="split"><div class="pane" style="padding:0">${tbl(["PO","Platform","Ordered","Confirmed","Fill","ASN window"],[
+   ["#8830254","Zepto Mother Hub","6,800","4,150","<span class='w'>61%</span>","Closes 18:00"],["#8830197","Zepto Pune","3,200","3,200","<span class='g'>100%</span>","Booked"],["#7741002","Blinkit Mumbai","5,400","5,130","<span class='g'>95%</span>","Booked"],["#7741018","Blinkit Delhi NCR","6,100","5,980","<span class='g'>98%</span>","Booked"],["#9120331","Instamart Hyderabad","2,900","2,610","<span class='g'>90%</span>","Tomorrow"],["#9120340","Instamart Chennai","2,200","2,200","<span class='g'>100%</span>","Tomorrow"]],0)}</div>
+  <div class="side"><div class="pane"><h4>Time now</h4><b style="font:800 40px/1.1 var(--font)">16:30</b><p>ASN appointment closes 18:00</p></div><div class="pane"><h4>JBP notes</h4><p>Supply terms sit in the JBP document, not on this screen.</p></div></div></div></div>`; }
+};
+
+/* ---------- message bus: same-browser tabs by default, WebSocket relay when syncUrl is set ---------- */
+function createBus(){
+  const cid=rid(), subs=new Set(), seen=new Set(); let bc=null, ws=null, dead=false;
+  const deliver=m=>{ if(!m||m.src===cid||(m.id&&seen.has(m.id)))return; if(m.id){seen.add(m.id); if(seen.size>400)seen.clear();} subs.forEach(f=>{try{f(m)}catch(e){console.error(e)}}); };
+  try{ bc=new BroadcastChannel(CFG.channel); bc.onmessage=e=>deliver(e.data); }catch(e){}
+  function connect(){ if(!CFG.syncUrl||dead)return; try{ ws=new WebSocket(CFG.syncUrl); ws.onmessage=e=>{try{deliver(JSON.parse(e.data))}catch(_){}}; ws.onclose=()=>{ws=null; setTimeout(connect,2000)}; ws.onerror=()=>{try{ws.close()}catch(_){}}; }catch(e){ setTimeout(connect,3000);} }
+  connect();
+  return { cid,
+    emit(m){ m.src=cid; m.id=rid(); if(bc)try{bc.postMessage(m)}catch(e){} if(ws&&ws.readyState===1)try{ws.send(JSON.stringify(m))}catch(e){} },
+    on(f){subs.add(f)},
+    status(){ return CFG.syncUrl?(ws&&ws.readyState===1?"Relay connected":"Relay connecting…"):"Local tabs only (no relay set)"; },
+    close(){dead=true;try{bc&&bc.close()}catch(e){} try{ws&&ws.close()}catch(e){}} };
+}
+
+/* ---------- shared helpers ---------- */
+function swap(fn){ if(document.startViewTransition && !RM.matches){ try{ const vt=document.startViewTransition(fn); [vt.ready,vt.finished,vt.updateCallbackDone].forEach(x=>x&&x.catch&&x.catch(()=>{})); return; }catch(e){} } fn(); }
+function lock(skin){ return skin==="acn"
+  ? `<div class="lock acn"><span class="wm">accenture<i>&gt;</i></span><span class="lock-x">×</span><span class="lock-t">QTower launch</span></div>`
+  : `<div class="lock qt"><svg width="34" height="34" aria-hidden="true"><use href="#qmark"/></svg><b>QTower</b><span class="ai-pill">AI</span></div>`; }
+function paintChrome(root,full){ if(!full)return; const bg=getComputedStyle(root).getPropertyValue("--bg").trim(); if(bg){document.documentElement.style.background=bg;} let m=document.querySelector('meta[name="theme-color"]'); if(!m){m=document.createElement("meta");m.name="theme-color";document.head.appendChild(m);} m.content=bg||"#ffffff"; }
+function countUp(el,to,fmt,ms){ if(!el)return; if(RM.matches){el.textContent=fmt(to);return;} const t0=performance.now(); (function f(t){ const k=Math.min(1,(t-t0)/(ms||900)); el.textContent=fmt(to*(1-Math.pow(1-k,3))); if(k<1&&el.isConnected)requestAnimationFrame(f); })(t0); }
+function playUrl(){ if(CFG.playUrl)return CFG.playUrl; return /^https?:/.test(location.protocol)?location.href.split("#")[0]+"#play":""; }
+function drawQR(el,url,size){ if(!el)return false; el.innerHTML=""; if(!url){el.textContent="Set playUrl in QT_CFG";return true;} if(window.QRCode){ try{ new QRCode(el,{text:url,width:size,height:size,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M}); return true; }catch(e){} } el.textContent="Open the link below"; return false; }
+const SIMN=["Aarav","Diya","Kabir","Meera","Rohan","Isha","Vikram","Anaya","Arjun","Tara"];
+
+/* ============================================================
+   HOST (ballroom screen)
+   ============================================================ */
+function mountHost(root,opts){
+  opts=opts||{};
+  const bus=createBus();
+  const H={epoch:rid(),phase:"lobby",round:0,endsAt:0,players:{},rev:null,fin:null,allIn:0,simT:[]};
+  root.innerHTML=`<div class="hostroot skin" data-skin="acn"><div class="fit" id="fit"><div class="stage" id="stage"></div></div>
+   <div class="ctl" id="ctl"><button data-a="phone">Phone view</button><button data-a="sim">+40 rehearsal players</button><button data-a="brand"></button><button data-a="fs">Fullscreen</button><span class="st" id="st"></span><button class="go" data-a="next" id="go"></button></div></div>`;
+  const wrap=$(".hostroot",root), stage=$("#stage",root), fit=$("#fit",root), ctl=$("#ctl",root);
+  let hideT=null;
+  function fitScale(){ const s=Math.min(fit.clientWidth/1920,fit.clientHeight/1080); stage.style.transform=`translate(-50%,-50%) scale(${s})`; }
+  const ro=("ResizeObserver" in window)?new ResizeObserver(fitScale):null; if(ro)ro.observe(fit); window.addEventListener("resize",fitScale); fitScale();
+  if(!opts.demo){ const show=()=>{ctl.classList.remove("hide");clearTimeout(hideT);hideT=setTimeout(()=>ctl.classList.add("hide"),3500)}; window.addEventListener("mousemove",show); show(); }
+  const ps=()=>Object.entries(H.players).map(([pid,p])=>Object.assign({pid},p));
+  const voted=()=>ps().filter(p=>p.v&&p.v[H.round]!=null).length;
+  const N=()=>Object.keys(H.players).length;
+  function stateMsg(){ return {t:"state",epoch:H.epoch,phase:H.phase,round:H.round,rem:Math.max(0,H.endsAt-Date.now()),total:SC.length,secs:CFG.roundSeconds,n:N(),voted:voted(),brand:BRAND,rev:H.phase==="reveal"?H.rev:null,fin:H.phase==="final"?H.fin:null}; }
+  let bT=0; function broadcast(now){ if(now){clearTimeout(bT);bus.emit(stateMsg());return;} if(bT)return; bT=setTimeout(()=>{bT=0;bus.emit(stateMsg())},250); }
+  bus.on(m=>{ if(m.t!=="p"||!m.pid)return; const p=H.players[m.pid]||(H.players[m.pid]={v:{}});
+    if(m.profile)Object.assign(p,m.profile);
+    if(m.v){ if(H.phase==="vote"&&m.v[H.round]!=null)p.v[H.round]=m.v[H.round]; }
+    updateLive(); broadcast(); });
+  function computeRev(){ const arr=ps(),dist=[0,0,0,0];let trip=0,sum=0,vt=0; arr.forEach(p=>{const c=p.v[H.round]; if(c!=null){dist[c]++;vt++;const r=roundResult(H.round,c); if(r.kind==="breach")trip++; sum+=r.net;}}); H.rev={dist,voted:vt,pTrip:vt?Math.round(100*trip/vt):0,avg:arr.length?sum/arr.length:0,ai:AI_NETS[H.round]}; }
+  function computeFin(){ const arr=ps().map(p=>{const t=totalFor(p.v,SC.length);return Object.assign({},p,{total:t.net,trips:t.trips});}).sort((a,b)=>b.total-a.total); const ranks={}; arr.forEach((p,i)=>{ranks[p.pid]=[i+1,Math.round(p.total*10)/10];}); const n=arr.length;
+    const per=SC.map((s,i)=>{let sum=0;arr.forEach(p=>{sum+=roundResult(i,p.v[i]).net}); return n?sum/n:0;});
+    H.fin={n,ranks,top:arr.filter(p=>p.show!==false).slice(0,5).map(p=>({name:p.name,company:p.company,total:p.total})),avg:n?arr.reduce((a,p)=>a+p.total,0)/n:0,pAny:n?Math.round(100*arr.filter(p=>p.trips>0).length/n):0,ai:aiTotal(),per}; }
+  function clearSim(){H.simT.forEach(clearTimeout);H.simT=[];}
+  function startRound(i){ clearSim(); H.round=i;H.phase="vote";H.endsAt=Date.now()+CFG.roundSeconds*1000;H.rev=null;H.allIn=0;
+    ps().filter(p=>p.sim).forEach(p=>{ H.simT.push(setTimeout(()=>{ if(H.phase!=="vote"||H.round!==i)return; const s=SC[i]; let c; if(Math.random()<.2)c=s.correct; else{const w=[0,1,2,3].filter(x=>x!==s.correct);c=w[Math.floor(Math.random()*3)];} p.v[i]=c; updateLive(); broadcast(); },2500+Math.random()*(CFG.roundSeconds*1000-9000))); });
+    render(); broadcast(true); }
+  function reveal(){ if(H.phase!=="vote")return; clearSim(); H.phase="reveal"; computeRev(); render(); broadcast(true); }
+  function toFinal(){ H.phase="final"; computeFin(); render(); broadcast(true); }
+  function toLobby(){ clearSim(); H.epoch=rid(); H.phase="lobby";H.round=0;H.players={};H.rev=null;H.fin=null; render(); broadcast(true); }
+  function next(){ if(H.phase==="lobby")startRound(0); else if(H.phase==="vote")reveal(); else if(H.phase==="reveal"){ if(H.round<SC.length-1)startRound(H.round+1); else toFinal(); } else toLobby(); }
+  function addSims(){ for(let i=0;i<40;i++){ H.players["sim"+rid()]={v:{},name:SIMN[i%SIMN.length]+" (rehearsal)",company:"Rehearsal",role:"Sim",show:true,sim:true}; } updateLive(); broadcast(); }
+  function updateCtl(){ const lab={lobby:"Start round 1",vote:"Reveal now",reveal:H.round<SC.length-1?"Round "+(H.round+2):"Final results",final:"Back to lobby"}[H.phase]; $("#go",root).textContent=lab; $('[data-a="brand"]',root).textContent="Brand names: "+(BRAND==="neutral"?"fictional":"real");
+    const st=$("#st",root); const msg=[bus.status()]; if(!CFG.formEndpoint)msg.push("Lead capture not connected"); st.textContent=msg.join(". "); st.classList.toggle("warn",!CFG.formEndpoint||(CFG.syncUrl&&!/connected/.test(bus.status()))); }
+  ctl.addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(!b)return; const a=b.dataset.a;
+    if(a==="next")next(); else if(a==="sim")addSims(); else if(a==="fs"){ if(document.fullscreenElement)document.exitFullscreen(); else (wrap.requestFullscreen||function(){}).call(wrap); }
+    else if(a==="brand"){ BRAND=BRAND==="neutral"?"real":"neutral"; save("qt-brand",BRAND); render(); broadcast(true); }
+    else if(a==="phone"){ const u=playUrl(); if(u)window.open(u,"_blank"); else alert("Open this file over http(s) or set playUrl in QT_CFG."); } });
+  function onKey(e){ if(/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||""))return; if(e.code==="Space"||e.key==="ArrowRight"){e.preventDefault();next();} else if(e.key==="f"||e.key==="F"){ if(document.fullscreenElement)document.exitFullscreen(); else (wrap.requestFullscreen||function(){}).call(wrap);} }
+  window.addEventListener("keydown",onKey);
+
+  /* --- views --- */
+  function topbar(skin){
+    const s=SC[H.round]; const mid=(H.phase==="lobby"||H.phase==="final")?`<div class="h-mid"><span class="rn">${H.phase==="final"?"Final results":"Launch session"}</span></div>`:
+     `<div class="h-mid"><span class="rn">Round ${H.round+1} of ${SC.length}</span><span class="rds">${SC.map((_,i)=>`<span class="rd ${(i<H.round||(H.phase==="reveal"&&i===H.round))?"done":i===H.round?"now":""}"></span>`).join("")}</span><span class="ra">${esc(T(s.name))}</span></div>`;
+    const end=H.phase==="vote"?`<div class="h-end"><span class="tlab">Votes lock<br>when the clock ends</span><div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="prg" id="tprg" cx="50" cy="50" r="44"/></svg><b id="tnum">${CFG.roundSeconds}</b></div></div>`:`<div class="h-end"></div>`;
+    return `<div class="h-top">${lock(skin)}${mid}${end}</div>`; }
+  function foot(skin){ return `<div class="h-foot"><span>${skin==="qt"?"Built by CalvinBall. Delivered with Accenture.":"Illustrative scenarios. Figures are from a worked example, not client data."}</span><span>${skin==="qt"?"QTower AI":"Beat the Control Tower"}</span></div>`; }
+  function vLobby(){ const u=playUrl(); return `<div class="lobby"><div><h1>Beat the Control Tower</h1><p class="sub">Five morning decisions. Forty-five seconds each. Your dashboard against QTower AI.</p><div class="how"><span>Scan</span><span>Pick A to D</span><span>Watch the room flip</span></div><div class="joined"><b id="nj">${N()}</b>leaders in the room</div></div>
+    <div class="qrbox"><div id="qr"></div><p>Scan to play. No app, no login.</p><small>${esc(u||"")}</small></div></div>`; }
+  function vVote(){ const s=SC[H.round]; return `<div class="v-grid"><div style="min-height:0">${BI[H.round]()}</div><div class="v-q"><div class="v-top"><div class="area">${esc(T(s.area))}</div><div class="v-cnt"><b id="vc">${voted()}</b>of<b id="vn" style="font-size:26px;color:var(--muted)">${N()}</b>answered</div></div><h2>${esc(T(s.q))}</h2><div class="v-opts">${s.opts.map((o,i)=>`<div class="o"><b>${LET[i]}</b><span>${esc(T(o.t))}</span></div>`).join("")}</div></div></div>`; }
+  function vReveal(){ const s=SC[H.round],a=s.ai,r=H.rev||{dist:[0,0,0,0],voted:0,pTrip:0,avg:0,ai:0}; const tot=Math.max(1,r.voted); const hasV=r.voted>0;
+    const dist=s.opts.map((o,i)=>{const pct=Math.round(100*r.dist[i]/tot);const cls=i===s.correct?"ok":(o.kind==="breach"?"bad":"");return `<div class="dr ${cls}"><b>${LET[i]}</b><div class="tr"><span class="fl" style="width:${pct}%"></span></div><em>${hasV?pct+"%":"—"}<small>${r.dist[i]} ${r.dist[i]===1?"vote":"votes"}</small></em></div>`;}).join("");
+    const stat=hasV?`<div><b class="bad">${r.pTrip}%</b>picked an option that tripped a guardrail</div><div><b>${rs(r.avg)}</b>room average, against <b>${rs(r.ai)}</b> for QTower AI</div>`:`<div>No votes were recorded this round.</div><div><b>${rs(r.ai)}</b>is what QTower AI secures here</div>`;
+    const pctRec=Math.round(100*a.rec/a.risk);
+    return `<div class="rv"><section class="card"><h3>Where the room landed</h3><div class="dist">${dist}</div><div class="rstat">${stat}</div></section>
+     <section class="card ai"><span class="tag ${a.tk==="rule"?"rule":a.tk==="guard"?"guard":""}">${esc(a.tag.toUpperCase())}</span><h2>${esc(T(a.head))}</h2>
+      <div class="cols"><div class="fnd"><h4>What QTower AI found</h4><ul>${a.finds.map(x=>`<li>${esc(T(x))}</li>`).join("")}</ul></div><div><h4>What it did</h4><ul>${a.acts.map(x=>`<li>${esc(T(x))}</li>`).join("")}</ul></div></div>
+      <div class="impact"><div class="imp-r risk"><span>${esc(a.riskL)}</span><div class="tr"><span class="fl" style="width:100%"></span></div><b>${rs(a.risk)}</b></div><div class="imp-r won"><span>${esc(a.recL)}</span><div class="tr"><span class="fl" style="width:${pctRec}%"></span></div><b id="cu">${rs(a.rec)}</b></div><div class="imp-n">${esc(T(a.line))}. ${esc(T(a.note))}</div></div></section></div>`; }
+  function vFinal(){ const f=H.fin||{n:0,top:[],avg:0,pAny:0,ai:aiTotal(),per:[]}; const gap=Math.max(0,f.ai-f.avg); const u=playUrl();
+    const rows=SC.map((s,i)=>`<tr><td>${esc(T(s.name))}</td><td class="n">${rs(f.per[i]||0)}</td><td class="n">${rs(AI_NETS[i])}</td></tr>`).join("");
+    const lb=f.top.length?f.top.map((p,i)=>`<li><i>${i+1}</i><span>${esc(p.name)}<small>${esc(p.company)}</small></span><b>${rs(p.total)}</b></li>`).join(""):`<li><span>No leaderboard entries</span></li>`;
+    return `<div class="fn"><div><p class="big">${f.n?`The room left <span>${rsBig(gap)}</span> on the table.`:`Five decisions. <span>${rsBig(f.ai)}</span> secured by QTower AI.`}</p>
+      <p class="lead">${f.n?`Average leader: ${rsBig(f.avg)}. QTower AI: ${rsBig(f.ai)}. ${f.pAny}% of the room tripped at least one commercial guardrail.`:"Every number on these screens came from one morning, one brand, one platform view."}</p>
+      <table><thead><tr><th>Decision</th><th class="n">Room average</th><th class="n">QTower AI</th></tr></thead><tbody>${rows}</tbody></table></div>
+     <div><div class="card lb"><h3>Top of the room</h3><ol>${lb}</ol></div><div class="card cta-host"><div id="qr2"></div><div><h3>Take it to your own data</h3><p>Your phone has your score, your Takeaway Kit and the QTower AI deep-dive request. Cohorts are capped at ${CFG.cohortSize}.</p></div></div></div></div>`; }
+  function render(){
+    const skin=(H.phase==="reveal"||H.phase==="final")?"qt":"acn";
+    const body={lobby:vLobby,vote:vVote,reveal:vReveal,final:vFinal}[H.phase]();
+    const fn=()=>{ wrap.dataset.skin=skin; stage.innerHTML=topbar(skin)+`<div class="h-main">${body}</div>`+foot(skin); paintChrome(wrap,!opts.demo); fitScale(); updateCtl();
+      if(H.phase==="lobby")drawQR($("#qr",stage),playUrl(),300);
+      if(H.phase==="reveal"){ const a=SC[H.round].ai; countUp($("#cu",stage),a.rec,rs,1100); }
+      if(H.phase==="final")drawQR($("#qr2",stage),playUrl(),184);
+      tick(); };
+    swap(fn); }
+  function updateLive(){ const nj=$("#nj",stage); if(nj)nj.textContent=N(); const vc=$("#vc",stage); if(vc){vc.textContent=voted();$("#vn",stage).textContent=N();} }
+  function tick(){ if(H.phase==="lobby"){ const q=$("#qr",stage); if(q&&!q.firstChild&&window.QRCode)drawQR(q,playUrl(),300); }
+    if(H.phase==="final"){ const q=$("#qr2",stage); if(q&&!q.firstChild&&window.QRCode)drawQR(q,playUrl(),184); }
+    if(H.phase!=="vote")return; const rem=Math.max(0,H.endsAt-Date.now()), sec=Math.ceil(rem/1000); const tn=$("#tnum",stage); if(!tn)return; tn.textContent=sec; const pr=$("#tprg",stage); if(pr)pr.style.strokeDashoffset=String(276.46*(1-rem/(CFG.roundSeconds*1000))); $("#timer",stage).classList.toggle("low",sec<=10);
+    if(rem<=0){reveal();return;}
+    if(N()>0&&voted()>=N()){ if(!H.allIn)H.allIn=Date.now(); else if(Date.now()-H.allIn>1400){reveal();} } else H.allIn=0; }
+  const iv=setInterval(tick,250), iv2=setInterval(()=>{ updateCtl(); bus.emit(stateMsg()); },1000);
+  window.addEventListener("load",tick);
+  render(); broadcast(true);
+  return {destroy(){ clearInterval(iv);clearInterval(iv2);clearSim();bus.close();window.removeEventListener("keydown",onKey);window.removeEventListener("resize",fitScale);if(ro)ro.disconnect(); }};
+}
+
+/* ============================================================
+   PLAYER (phone), live or solo
+   ============================================================ */
+function mountPlayer(root,o){
+  o=o||{}; const solo=!!o.solo, total=o.teaser?1:SC.length, full=!o.frame;
+  const bus=solo?null:createBus();
+  const sv=load("qt-player")||{};
+  const P={pid:sv.pid||rid(),profile:sv.profile||null,votes:solo?{}:(sv.votes||{}),round:0,hphase:null,epoch:null,endsAt:0,secs:CFG.roundSeconds,n:0,rev:null,fin:null,sphase:"vote",lead:null,role:(sv.profile&&sv.profile.role)||"",err:""};
+  root.innerHTML=`<div class="skin" data-skin="acn" id="ps"></div>`; const ps=$("#ps",root);
+  const persist=()=>save("qt-player",{pid:P.pid,profile:P.profile,votes:solo?{}:P.votes});
+  const send=()=>{ if(bus&&P.profile)bus.emit({t:"p",pid:P.pid,profile:P.profile,v:P.votes}); };
+  function view(){ if(!P.profile)return "join"; if(solo)return P.sphase; if(P.hphase==="vote")return "vote"; if(P.hphase==="reveal")return "reveal"; if(P.hphase==="final")return "final"; return "wait"; }
+  const skinFor=v=>(v==="reveal"||v==="final")?"qt":"acn";
+  const hdr=(skin,extra)=>`<div class="ph-h">${lock(skin)}<span class="rtag">${extra||""}</span></div>`;
+  const myTotal=()=>totalFor(P.votes,total);
+  function hJoin(){ const roles=["CCO","Head of Quick Commerce","Head of E-commerce","CDO","CMO","CSCO","Other"];
+    return `<div class="ph">${hdr("acn","")}<h1 class="ph-t">Beat the Control Tower</h1><p class="ph-s">${solo?(o.teaser?"One decision. Forty-five seconds. Your dashboard against QTower AI.":"Five morning decisions. Forty-five seconds each. Your dashboard against QTower AI."):"Five morning decisions on the main screen. Forty-five seconds each. Pick A to D on this phone."}</p>
+     <label>Your name<input type="text" id="jn" autocomplete="name" value="${esc(P.profile?P.profile.name:"")}"></label>
+     <label>Company<input type="text" id="jc" autocomplete="organization"></label>
+     <div><div class="fine" style="margin-bottom:8px;font-weight:600;color:var(--muted)">Your role</div><div class="chips" id="jr">${roles.map(r=>`<button type="button" data-r="${esc(r)}" aria-pressed="${P.role===r}">${esc(r)}</button>`).join("")}</div></div>
+     ${solo?"":`<label class="chk"><input type="checkbox" id="js" checked>Show my name and company on the room leaderboard</label>`}
+     ${P.err?`<p class="err">${esc(P.err)}</p>`:""}
+     <button class="btn btn-p" id="jgo" type="button">${solo?"Start":"Join the session"}</button><p class="fine">No app or login required.</p></div>`; }
+  function hWait(){ return `<div class="ph">${hdr("acn","")}<div class="wait"><span class="pulse"></span><h2>You’re in, ${esc((P.profile.name||"").split(" ")[0])}.</h2><p class="ph-s">${P.hphase?"The host will start round 1 shortly. Keep this screen open.":"Looking for the host screen. Keep this page open."}</p><p class="fine"><b id="wn">${P.n}</b> leaders in the room</p></div></div>`; }
+  function hVote(){ const s=SC[P.round], sel=P.votes[P.round];
+    const facts=solo?`<div class="facts">${s.facts.map(f=>`<div><span>${esc(T(f[0]))}</span><b class="${f[2]||""}">${esc(T(f[1]))}</b></div>`).join("")}</div>${s.cityRows?`<details><summary>City table (18 rows)</summary><table>${s.cityRows.map(r=>`<tr><td>${r[0]}</td><td style="text-align:right">${r[1]}%</td></tr>`).join("")}</table></details>`:""}`:`<p class="lookup">Look up. The dashboard is on the main screen.</p>`;
+    return `<div class="ph">${hdr("acn","Round "+(P.round+1)+" of "+total)}<div class="tbar" id="pbar"><i id="pfill"></i></div><div class="tnum"><span>${esc(T(s.area))}</span><span><b id="pt">${P.secs}</b> s</span></div>
+     <h2 class="ph-q">${esc(T(s.name))}</h2><p class="ph-qq">${esc(T(s.q))}</p>${facts}
+     <div class="opts">${s.opts.map((x,i)=>`<button class="opt ${sel===i?"sel":""}" data-o="${i}" type="button"><b>${LET[i]}</b><span>${esc(T(x.t))}</span></button>`).join("")}</div>
+     <p class="note" id="vn2">${sel!=null?"Answer recorded. You can change it until the clock ends.":"Tap an answer."}</p>${solo?`<button class="btn btn-p" id="lockb" type="button" ${sel==null?"disabled":""}>Lock in answer</button>`:""}</div>`; }
+  function hReveal(){ const s=SC[P.round],a=s.ai,r=roundResult(P.round,P.votes[P.round]); const aiN=AI_NETS[P.round];
+    const done=totalFor(P.votes,P.round+1), aiRun=aiTotal(P.round+1);
+    const vk=r.kind==="breach"?["breach","GUARDRAIL BREACHED"]:r.kind==="leak"?["leak","VALUE LEAKING"]:["clear","ALL GUARDRAILS CLEAR"];
+    const gap=r.net-aiN; const room=(!solo&&P.rev&&P.rev.voted)?`<p class="run"><b>${P.rev.pTrip}%</b> of the room picked an option that tripped a guardrail.</p>`:"";
+    const last=P.round>=total-1;
+    return `<div class="ph">${hdr("qt","Round "+(P.round+1)+" of "+total)}
+     <div class="pick"><div class="l">${r.c==null?"–":LET[r.c]}</div><div><span>Your pick</span><b style="font:700 18px/1.2 var(--font)">${esc(T(s.name))}</b></div></div>
+     <div class="verdict ${vk[0]}"><b>${vk[1]}</b><p>${esc(T(r.flag||r.why))}</p></div>${r.flag?`<p class="why">${esc(T(r.why))}</p>`:""}
+     <div class="card aicard"><span class="chip ${a.tk==="rule"?"clear":"leak"}" style="justify-self:start">${esc(a.tag)}</span><h3>${esc(T(a.head))}</h3><ul>${a.acts.map(x=>`<li>${esc(T(x))}</li>`).join("")}</ul><div class="ln">${esc(T(a.line))}</div></div>
+     <div class="score"><div><span>You</span><b>${rs(r.net)}</b></div><div><span>QTower AI</span><b>${rs(aiN)}</b></div><div class="gap ${gap>=-0.05?"z":""}"><span>Gap</span><b>${gap>=-0.05?"None":rs(gap)}</b></div></div>
+     <p class="run">Running total after round ${P.round+1}: <b>${rs(done.net)}</b> for you, <b>${rs(aiRun)}</b> for QTower AI.</p>${room}
+     ${solo?`<button class="btn btn-p" id="nextb" type="button">${last?"See my result":"Next decision"}</button>`:`<p class="note">${last?"The final result is next on the main screen.":"Round "+(P.round+2)+" starts on the main screen."}</p>`}
+     <div class="credit">Built by CalvinBall. Delivered with Accenture.</div></div>`; }
+  function hFinal(){ const t=myTotal(), ai=aiTotal(total), gap=t.net-ai, f=P.fin; const rk=(!solo&&f&&f.ranks&&f.ranks[P.pid])?f.ranks[P.pid]:null;
+    const rows=SC.slice(0,total).map((s,i)=>{const r=roundResult(i,P.votes[i]);const g=r.net-AI_NETS[i];return `<div class="rrow"><div>${esc(T(s.name))}<small>You picked ${r.c==null?"nothing":LET[r.c]}${r.kind==="breach"?", guardrail breached":""}</small></div><b>${rs(r.net)}</b><b style="color:${g>=-0.05?"var(--good)":"var(--bad)"}">${g>=-0.05?"Match":rs(g)}</b></div>`;}).join("");
+    const rankChips=rk?`<div class="rank"><span>#${rk[0]} of ${f.n} in the room</span>${f.pAny!=null?`<span>${f.pAny}% tripped a guardrail</span>`:""}</div>`:"";
+    const head=gap>=-0.05?`You matched QTower AI on every decision.`:`You left <b>${rsBig(-gap)}</b> on the table.`;
+    const sub=o.teaser?`That was 1 of 5 decisions. The other four are live at the session.`:`Across ${total} decisions, QTower AI secured <b>${rsBig(ai)}</b>. You secured <b>${rsBig(t.net)}</b>.`;
+    return `<div class="ph">${hdr("qt","Your result")}<div><div class="fin-num"><span id="fnum">${rsBig(t.net)}</span></div><p class="fin-p" style="margin-top:8px">${head}</p></div><p class="fin-p">${sub} One morning, one brand, one platform view. QTower AI looks for decisions like these across your stores and platforms every night.</p>${rankChips}
+     <div class="rrows">${rows}</div>${ctaHTML()}<div class="credit">Built by CalvinBall. Delivered with Accenture.<br>Illustrative scenarios. Figures are from a worked example.</div></div>`; }
+  function ctaHTML(){ const k=CFG.kit||{};
+    const kit=`<div class="kit">${[["90-second podcast recap",k.podcast],["One-slide summary (PDF)",k.slide],["Ask Me about QTower AI",k.askMe]].map(x=>x[1]?`<a href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]}<span>Open</span></a>`:`<span class="k">${x[0]}<span>Soon</span></span>`).join("")}</div>`;
+    if(P.lead==="sent"||P.lead==="local") return `<div class="card cta"><h3>Request received.</h3><p>${P.lead==="sent"?"The QTower team will confirm your deep-dive seat by email.":"Your request is saved on this phone only. Send it to the team now."}</p>${P.lead==="local"?`<a class="btn btn-p" href="${esc(mailto())}">Email my request</a>`:""}${kit}</div>`;
+    const ld=P.leadDraft||{};
+    return `<div class="card cta"><h3>Run this on your own data.</h3><p>Reserve a seat in the QTower AI deep-dive for your commercial team. Cohorts are capped at ${CFG.cohortSize} so every team gets time. Your Takeaway Kit unlocks with your request.</p>
+     <label>Work email<input type="email" id="le" autocomplete="email" value="${esc(ld.email||"")}"></label><label>Mobile<input type="tel" id="lp" autocomplete="tel" value="${esc(ld.phone||"")}"></label>
+     <div><div class="fine" style="margin-bottom:8px;font-weight:600;color:var(--muted)">Preferred city</div><div class="chips" id="lcty">${(CFG.cities||[]).map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${ld.city===c}">${esc(c)}</button>`).join("")}</div></div>
+     <label class="chk"><input type="checkbox" id="lk"${ld.consent?" checked":""}>I agree to Accenture and CalvinBall contacting me about QTower AI. I can withdraw consent at any time.</label>${P.err?`<p class="err">${esc(P.err)}</p>`:""}
+     <button class="btn btn-p" id="lgo" type="button">Reserve my seat and unlock my kit</button></div>`; }
+  const leadPayload=()=>{ const t=myTotal(),ai=aiTotal(total),f=P.fin,rk=(f&&f.ranks&&f.ranks[P.pid])||null; return Object.assign({source:o.teaser?"btc-teaser":solo?"btc-solo":"btc-live",ts:new Date().toISOString(),name:P.profile.name,company:P.profile.company,role:P.profile.role,score_lakh:Math.round(t.net*10)/10,ai_lakh:Math.round(ai*10)/10,gap_lakh:Math.round((t.net-ai)*10)/10,guardrail_breaches:t.trips,rank:rk?rk[0]:null,room_size:f?f.n:null},P.leadDraft||{}); };
+  const mailto=()=>{ const d=leadPayload(); return "mailto:"+(CFG.contact||"")+"?subject="+encodeURIComponent("QTower AI deep-dive request")+"&body="+encodeURIComponent(Object.entries(d).map(([k,v])=>k+": "+v).join("\n")); };
+
+  function render(){ const v=view(), skin=skinFor(v);
+    const html={join:hJoin,wait:hWait,vote:hVote,reveal:hReveal,final:hFinal}[v]();
+    const fn=()=>{ const was=ps.dataset.skin; ps.dataset.skin=skin; ps.innerHTML=html; ps.classList.toggle("enter",was!==skin&&!document.startViewTransition); paintChrome(ps,full); bind(v); ps.scrollTop=0; if(full)window.scrollTo(0,0); tick();
+      if(v==="final")countUp($("#fnum",ps),myTotal().net,rsBig,1000); };
+    swap(fn); }
+  function bind(v){
+    if(v==="join"){ $("#jr",ps).addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;P.role=b.dataset.r;$("#jr",ps).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});
+      $("#jgo",ps).addEventListener("click",()=>{ const name=$("#jn",ps).value.trim(),company=$("#jc",ps).value.trim(); if(!name||!company){P.err="Add your name and company to continue.";render();return;} P.err="";
+        const sh=$("#js",ps); P.profile={name,company,role:P.role||"Other",show:sh?sh.checked:false}; persist(); if(solo){startRound(0);}else{send();render();} }); }
+    if(v==="vote"){ ps.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{ P.votes[P.round]=+b.dataset.o; persist(); ps.querySelectorAll(".opt").forEach(x=>x.classList.toggle("sel",x===b)); $("#vn2",ps).textContent="Answer recorded. You can change it until the clock ends."; const lb=$("#lockb",ps); if(lb)lb.disabled=false; send(); }));
+      const lb=$("#lockb",ps); if(lb)lb.addEventListener("click",toReveal); }
+    if(v==="reveal"&&solo){ $("#nextb",ps).addEventListener("click",()=>{ if(P.round>=total-1){P.sphase="final";render();}else startRound(P.round+1); }); }
+    if(v==="final"){ const cc=$("#lcty",ps); if(cc){ cc.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;P.leadDraft=Object.assign(P.leadDraft||{},{city:b.dataset.c});cc.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));}); }
+      const g=$("#lgo",ps); if(g)g.addEventListener("click",submitLead); } }
+  async function submitLead(){ const email=$("#le",ps).value.trim(),phone=$("#lp",ps).value.trim(),consent=$("#lk",ps).checked; P.leadDraft=Object.assign(P.leadDraft||{},{email,phone,consent});
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){P.err="Enter a valid work email.";render();return;} if(!consent){P.err="Tick the consent box so the team can contact you.";render();return;} P.err="";
+    const g=$("#lgo",ps); if(g){g.disabled=true;g.textContent="Sending…";}
+    if(CFG.formEndpoint){ try{ await fetch(CFG.formEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(leadPayload()),keepalive:true}); P.lead="sent"; }catch(e){ P.lead="local"; } } else { P.lead="local"; console.warn("QT_CFG.formEndpoint is empty: lead was not sent to a server.",leadPayload()); }
+    render(); }
+  /* solo controller */
+  let sT=null;
+  function startRound(i){ P.round=i;P.sphase="vote";P.endsAt=Date.now()+CFG.roundSeconds*1000;P.secs=CFG.roundSeconds;render(); }
+  function toReveal(){ if(P.sphase!=="vote")return; P.sphase="reveal"; render(); }
+  function tick(){ const v=view();
+    if(v==="vote"){ const rem=Math.max(0,P.endsAt-Date.now()), sec=Math.ceil(rem/1000); const pt=$("#pt",ps); if(pt)pt.textContent=sec; const pf=$("#pfill",ps); if(pf)pf.style.transform="scaleX("+(rem/(P.secs*1000))+")"; const pb=$("#pbar",ps); if(pb)pb.classList.toggle("low",sec<=10); if(solo&&rem<=0)toReveal(); }
+    if(v==="wait"){ const wn=$("#wn",ps); if(wn)wn.textContent=P.n; } }
+  sT=setInterval(tick,250);
+  if(bus){ bus.on(m=>{ if(m.t!=="state")return; const first=P.epoch!==m.epoch; if(P.epoch&&first){P.votes={};P.lead=null;persist();} P.epoch=m.epoch; const bchg=m.brand&&m.brand!==BRAND; if(bchg)BRAND=m.brand;
+      const changed=first||bchg||m.phase!==P.hphase||m.round!==P.round||(m.phase==="final"&&!P.fin); P.hphase=m.phase;P.round=m.round;P.endsAt=Date.now()+m.rem;P.secs=m.secs;P.n=m.n;P.rev=m.rev;P.fin=m.fin; if(first)send(); if(changed&&P.profile)render(); else tick(); }); }
+  if(solo&&P.profile)startRound(0); else render();
+  send();
+  return {destroy(){clearInterval(sT);if(bus)bus.close();}};
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+let cur=null;
+function landing(root){
+  root.innerHTML=`<div class="skin" data-skin="acn"><div class="land"><div class="lock"><span class="wm">accenture<i>&gt;</i></span><span class="lock-x">×</span><span class="lock-t">QTower launch</span></div>
+   <h1>Beat the Control Tower</h1><p class="s">An interactive session for commercial and quick commerce leaders. Five morning decisions, forty-five seconds each, your dashboard against QTower AI.</p>
+   <div class="grid"><a href="#host"><b>Host screen</b><span>Ballroom display with QR code, live votes and reveals. Space bar advances.</span></a><a href="#play"><b>Player pad</b><span>What attendees see on their phones. Needs the host screen running.</span></a>
+   <a href="#solo"><b>Play solo</b><span>All five rounds on one phone. For invitees who cannot attend, or for a rehearsal.</span></a><a href="#teaser"><b>Teaser, round 1 only</b><span>One decision, then the call to action. Send this link before the event to build demand.</span></a>
+   <a href="#demo"><b>Rehearsal split screen</b><span>Host screen and phone side by side in one window. Add rehearsal players and run the whole flow.</span></a></div>
+   <label class="tgl"><input type="checkbox" id="bt" ${BRAND==="neutral"?"checked":""}> Use fictional brand names (matches the website’s Tarang Foods)</label>
+   <p class="fine" style="color:var(--dim)">Built by CalvinBall. Delivered with Accenture. Illustrative scenarios.</p></div></div>`;
+  $("#bt",root).addEventListener("change",e=>{BRAND=e.target.checked?"neutral":"real";save("qt-brand",BRAND);});
+  paintChrome($(".skin",root),true);
+}
+function route(){
+  if(cur&&cur.destroy)cur.destroy(); cur=null; const app=$("#app"); const h=(location.hash||"").replace("#","");
+  document.documentElement.style.background="";
+  if(h==="host")cur=mountHost(app);
+  else if(h==="play")cur=mountPlayer(app,{});
+  else if(h==="solo")cur=mountPlayer(app,{solo:true});
+  else if(h==="teaser")cur=mountPlayer(app,{solo:true,teaser:true});
+  else if(h==="demo"){ app.innerHTML=`<div class="demo"><div class="hw" id="dh"></div><div class="pf" id="dp"></div></div>`; document.documentElement.style.background="#14141A"; const a=mountHost($("#dh"),{demo:true}), b=mountPlayer($("#dp"),{frame:true}); cur={destroy(){a.destroy();b.destroy();}}; }
+  else landing(app);
+}
+window.addEventListener("hashchange",route);
+route();
+})();
+</script>
+</body>
+</html>
