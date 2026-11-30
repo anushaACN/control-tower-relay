@@ -619,8 +619,8 @@ function mountHost(root,opts){
       tick(); };
     swap(fn); }
   function updateLive(){ const nj=$("#nj",stage); if(nj)nj.textContent=N(); const vc=$("#vc",stage); if(vc){vc.textContent=voted();$("#vn",stage).textContent=N();} }
-  function tick(){ if(H.phase==="lobby"){ const q=$("#qr",stage); if(q&&!q.firstChild&&window.QRCode)drawQR(q,playUrl(),300); }
-    if(H.phase==="final"){ const q=$("#qr2",stage); if(q&&!q.firstChild&&window.QRCode)drawQR(q,playUrl(),184); }
+  function tick(){ if(H.phase==="lobby"){ const q=$("#qr",stage); if(q&&!q.querySelector('canvas,img')&&window.QRCode)drawQR(q,playUrl(),300); }
+    if(H.phase==="final"){ const q=$("#qr2",stage); if(q&&!q.querySelector('canvas,img')&&window.QRCode)drawQR(q,playUrl(),184); }
     if(H.phase!=="vote")return; const rem=Math.max(0,H.endsAt-Date.now()), sec=Math.ceil(rem/1000); const tn=$("#tnum",stage); if(!tn)return; tn.textContent=sec; const pr=$("#tprg",stage); if(pr)pr.style.strokeDashoffset=String(276.46*(1-rem/(CFG.roundSeconds*1000))); $("#timer",stage).classList.toggle("low",sec<=10);
     if(rem<=0){reveal();return;}
     if(N()>0&&voted()>=N()){ if(!H.allIn)H.allIn=Date.now(); else if(Date.now()-H.allIn>1400){reveal();} } else H.allIn=0; }
