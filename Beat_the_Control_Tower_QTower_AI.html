@@ -708,10 +708,17 @@ function mountPlayer(root,o){
     if(v==="reveal"&&solo){ $("#nextb",ps).addEventListener("click",()=>{ if(P.round>=total-1){P.sphase="final";render();}else startRound(P.round+1); }); }
     if(v==="final"){ const cc=$("#lcty",ps); if(cc){ cc.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;P.leadDraft=Object.assign(P.leadDraft||{},{city:b.dataset.c});cc.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));}); }
       const g=$("#lgo",ps); if(g)g.addEventListener("click",submitLead); } }
+  /* name@domain.tld: no spaces, one @, no leading/trailing/double dots, letters-only TLD of 2+ chars, labels may not start/end with "-" */
+  function validEmail(e){ if(!e||e.length>254)return false; const m=/^([A-Za-z0-9!#$%&'*+\/=?^_`{|}~.-]{1,64})@([A-Za-z0-9.-]+)$/.exec(e); if(!m)return false;
+    const [,local,dom]=m; if(/^\.|\.$|\.\./.test(local))return false; const parts=dom.split("."); if(parts.length<2)return false;
+    if(!parts.every(p=>/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(p)))return false; return /^[A-Za-z]{2,}$/.test(parts[parts.length-1]); }
   async function submitLead(){ const email=$("#le",ps).value.trim(),phone=$("#lp",ps).value.trim(),consent=$("#lk",ps).checked; P.leadDraft=Object.assign(P.leadDraft||{},{email,phone,consent});
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){P.err="Enter a valid work email.";render();return;} if(!consent){P.err="Tick the consent box so the team can contact you.";render();return;} P.err="";
+    if(!validEmail(email)){P.err=email?"That email doesn’t look right. Check it and try again, for example name@company.com.":"Enter your work email.";render();return;} if(!consent){P.err="Tick the consent box so the team can contact you.";render();return;} P.err="";
     const g=$("#lgo",ps); if(g){g.disabled=true;g.textContent="Sending…";}
-    if(CFG.formEndpoint){ try{ await fetch(CFG.formEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(leadPayload()),keepalive:true}); P.lead="sent"; }catch(e){ P.lead="local"; } } else { P.lead="local"; console.warn("QT_CFG.formEndpoint is empty: lead was not sent to a server.",leadPayload()); }
+    if(CFG.formEndpoint){ try{ const res=await fetch(CFG.formEndpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(leadPayload())});
+        let j=null; try{ j=await res.json(); }catch(_){}
+        if(j&&j.ok===false&&j.error==="invalid_email"){ P.err="That email doesn’t look right. Check it and try again, for example name@company.com."; render(); return; }
+        P.lead=(res.ok&&(!j||j.ok!==false))?"sent":"local"; }catch(e){ P.lead="local"; } } else { P.lead="local"; console.warn("QT_CFG.formEndpoint is empty: lead was not sent to a server.",leadPayload()); }
     render(); }
   /* solo controller */
   let sT=null;
