@@ -545,7 +545,7 @@ const SIMN=["Aarav","Diya","Kabir","Meera","Rohan","Isha","Vikram","Anaya","Arju
 function mountHost(root,opts){
   opts=opts||{};
   const bus=createBus();
-  const H={epoch:rid(),phase:"lobby",round:0,endsAt:0,players:{},rev:null,fin:null,allIn:0,simT:[]};
+  const H={epoch:rid(),phase:"lobby",round:0,endsAt:0,locked:false,players:{},rev:null,fin:null,simT:[]};
   root.innerHTML=`<div class="hostroot skin" data-skin="acn"><div class="fit" id="fit"><div class="stage" id="stage"></div></div>
    <div class="ctl" id="ctl"><button data-a="phone">Phone view</button><button data-a="sim">+40 rehearsal players</button><button data-a="brand"></button><button data-a="fs">Fullscreen</button><span class="st" id="st"></span><button class="go" data-a="next" id="go"></button></div></div>`;
   const wrap=$(".hostroot",root), stage=$("#stage",root), fit=$("#fit",root), ctl=$("#ctl",root);
@@ -556,26 +556,29 @@ function mountHost(root,opts){
   const ps=()=>Object.entries(H.players).map(([pid,p])=>Object.assign({pid},p));
   const voted=()=>ps().filter(p=>p.v&&p.v[H.round]!=null).length;
   const N=()=>Object.keys(H.players).length;
-  function stateMsg(){ return {t:"state",epoch:H.epoch,phase:H.phase,round:H.round,rem:Math.max(0,H.endsAt-Date.now()),total:SC.length,secs:CFG.roundSeconds,n:N(),voted:voted(),brand:BRAND,rev:H.phase==="reveal"?H.rev:null,fin:H.phase==="final"?H.fin:null}; }
+  function stateMsg(){ return {t:"state",epoch:H.epoch,phase:H.phase,round:H.round,rem:Math.max(0,H.endsAt-Date.now()),locked:H.locked,total:SC.length,secs:CFG.roundSeconds,n:N(),voted:voted(),brand:BRAND,rev:H.phase==="reveal"?H.rev:null,fin:H.phase==="final"?H.fin:null}; }
   let bT=0; function broadcast(now){ if(now){clearTimeout(bT);bus.emit(stateMsg());return;} if(bT)return; bT=setTimeout(()=>{bT=0;bus.emit(stateMsg())},250); }
   bus.on(m=>{ if(m.t!=="p"||!m.pid)return; const p=H.players[m.pid]||(H.players[m.pid]={v:{}});
     if(m.profile)Object.assign(p,m.profile);
-    if(m.v){ if(H.phase==="vote"&&m.v[H.round]!=null)p.v[H.round]=m.v[H.round]; }
+    if(m.v){ if(H.phase==="vote"&&!H.locked&&m.v[H.round]!=null)p.v[H.round]=m.v[H.round]; }
     updateLive(); broadcast(); });
   function computeRev(){ const arr=ps(),dist=[0,0,0,0];let trip=0,sum=0,vt=0; arr.forEach(p=>{const c=p.v[H.round]; if(c!=null){dist[c]++;vt++;const r=roundResult(H.round,c); if(r.kind==="breach")trip++; sum+=r.net;}}); H.rev={dist,voted:vt,pTrip:vt?Math.round(100*trip/vt):0,avg:arr.length?sum/arr.length:0,ai:AI_NETS[H.round]}; }
   function computeFin(){ const arr=ps().map(p=>{const t=totalFor(p.v,SC.length);return Object.assign({},p,{total:t.net,trips:t.trips});}).sort((a,b)=>b.total-a.total); const ranks={}; arr.forEach((p,i)=>{ranks[p.pid]=[i+1,Math.round(p.total*10)/10];}); const n=arr.length;
     const per=SC.map((s,i)=>{let sum=0;arr.forEach(p=>{sum+=roundResult(i,p.v[i]).net}); return n?sum/n:0;});
     H.fin={n,ranks,top:arr.filter(p=>p.show!==false).slice(0,5).map(p=>({name:p.name,company:p.company,total:p.total})),avg:n?arr.reduce((a,p)=>a+p.total,0)/n:0,pAny:n?Math.round(100*arr.filter(p=>p.trips>0).length/n):0,ai:aiTotal(),per}; }
   function clearSim(){H.simT.forEach(clearTimeout);H.simT=[];}
-  function startRound(i){ clearSim(); H.round=i;H.phase="vote";H.endsAt=Date.now()+CFG.roundSeconds*1000;H.rev=null;H.allIn=0;
+  function startRound(i){ clearSim(); H.round=i;H.phase="vote";H.endsAt=Date.now()+CFG.roundSeconds*1000;H.locked=false;H.rev=null;
     ps().filter(p=>p.sim).forEach(p=>{ H.simT.push(setTimeout(()=>{ if(H.phase!=="vote"||H.round!==i)return; const s=SC[i]; let c; if(Math.random()<.2)c=s.correct; else{const w=[0,1,2,3].filter(x=>x!==s.correct);c=w[Math.floor(Math.random()*3)];} p.v[i]=c; updateLive(); broadcast(); },2500+Math.random()*(CFG.roundSeconds*1000-9000))); });
     render(); broadcast(true); }
-  function reveal(){ if(H.phase!=="vote")return; clearSim(); H.phase="reveal"; computeRev(); render(); broadcast(true); }
+  /* Clock ran out: votes stop counting, but the answer stays hidden until the host presses Reveal / space. */
+  function lockVotes(){ if(H.phase!=="vote"||H.locked)return; clearSim(); H.locked=true;
+    const tl=$(".tlab",stage); if(tl)tl.innerHTML="Votes locked<br>Press space to reveal"; updateCtl(); broadcast(true); }
+  function reveal(){ if(H.phase!=="vote")return; clearSim(); H.locked=false; H.phase="reveal"; computeRev(); render(); broadcast(true); }
   function toFinal(){ H.phase="final"; computeFin(); render(); broadcast(true); }
   function toLobby(){ clearSim(); H.epoch=rid(); H.phase="lobby";H.round=0;H.players={};H.rev=null;H.fin=null; render(); broadcast(true); }
   function next(){ if(H.phase==="lobby")startRound(0); else if(H.phase==="vote")reveal(); else if(H.phase==="reveal"){ if(H.round<SC.length-1)startRound(H.round+1); else toFinal(); } else toLobby(); }
   function addSims(){ for(let i=0;i<40;i++){ H.players["sim"+rid()]={v:{},name:SIMN[i%SIMN.length]+" (rehearsal)",company:"Rehearsal",role:"Sim",show:true,sim:true}; } updateLive(); broadcast(); }
-  function updateCtl(){ const lab={lobby:"Start round 1",vote:"Reveal now",reveal:H.round<SC.length-1?"Round "+(H.round+2):"Final results",final:"Back to lobby"}[H.phase]; $("#go",root).textContent=lab; $('[data-a="brand"]',root).textContent="Brand names: "+(BRAND==="neutral"?"fictional":"real");
+  function updateCtl(){ const lab={lobby:"Start round 1",vote:H.locked?"Reveal answer":"Reveal now",reveal:H.round<SC.length-1?"Round "+(H.round+2):"Final results",final:"Back to lobby"}[H.phase]; $("#go",root).textContent=lab; $('[data-a="brand"]',root).textContent="Brand names: "+(BRAND==="neutral"?"fictional":"real");
     const st=$("#st",root); const msg=[bus.status()]; if(!CFG.formEndpoint)msg.push("Lead capture not connected"); st.textContent=msg.join(". "); st.classList.toggle("warn",!CFG.formEndpoint||(CFG.syncUrl&&!/connected/.test(bus.status()))); }
   ctl.addEventListener("click",e=>{ const b=e.target.closest("[data-a]"); if(!b)return; const a=b.dataset.a;
     if(a==="next")next(); else if(a==="sim")addSims(); else if(a==="fs"){ if(document.fullscreenElement)document.exitFullscreen(); else (wrap.requestFullscreen||function(){}).call(wrap); }
@@ -588,7 +591,7 @@ function mountHost(root,opts){
   function topbar(skin){
     const s=SC[H.round]; const mid=(H.phase==="lobby"||H.phase==="final")?`<div class="h-mid"><span class="rn">${H.phase==="final"?"Final results":"Launch session"}</span></div>`:
      `<div class="h-mid"><span class="rn">Round ${H.round+1} of ${SC.length}</span><span class="rds">${SC.map((_,i)=>`<span class="rd ${(i<H.round||(H.phase==="reveal"&&i===H.round))?"done":i===H.round?"now":""}"></span>`).join("")}</span><span class="ra">${esc(T(s.name))}</span></div>`;
-    const end=H.phase==="vote"?`<div class="h-end"><span class="tlab">Votes lock<br>when the clock ends</span><div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="prg" id="tprg" cx="50" cy="50" r="44"/></svg><b id="tnum">${CFG.roundSeconds}</b></div></div>`:`<div class="h-end"></div>`;
+    const end=H.phase==="vote"?`<div class="h-end"><span class="tlab">${H.locked?"Votes locked<br>Press space to reveal":"Votes lock<br>when the clock ends"}</span><div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="prg" id="tprg" cx="50" cy="50" r="44"/></svg><b id="tnum">${CFG.roundSeconds}</b></div></div>`:`<div class="h-end"></div>`;
     return `<div class="h-top">${lock(skin)}${mid}${end}</div>`; }
   function foot(skin){ return `<div class="h-foot"><span>${skin==="qt"?"Built by CalvinBall. Delivered with Accenture.":"Illustrative scenarios. Figures are from a worked example, not client data."}</span><span>${skin==="qt"?"QTower AI":"Beat the Control Tower"}</span></div>`; }
   function vLobby(){ const u=playUrl(); return `<div class="lobby"><div><h1>Beat the Control Tower</h1><p class="sub">Five morning decisions. Forty-five seconds each. Your dashboard against QTower AI.</p><div class="how"><span>Scan</span><span>Pick A to D</span><span>Watch the room flip</span></div><div class="joined"><b id="nj">${N()}</b>leaders in the room</div></div>
@@ -622,8 +625,7 @@ function mountHost(root,opts){
   function tick(){ if(H.phase==="lobby"){ const q=$("#qr",stage); if(q&&!q.querySelector('canvas,img')&&window.QRCode)drawQR(q,playUrl(),300); }
     if(H.phase==="final"){ const q=$("#qr2",stage); if(q&&!q.querySelector('canvas,img')&&window.QRCode)drawQR(q,playUrl(),184); }
     if(H.phase!=="vote")return; const rem=Math.max(0,H.endsAt-Date.now()), sec=Math.ceil(rem/1000); const tn=$("#tnum",stage); if(!tn)return; tn.textContent=sec; const pr=$("#tprg",stage); if(pr)pr.style.strokeDashoffset=String(276.46*(1-rem/(CFG.roundSeconds*1000))); $("#timer",stage).classList.toggle("low",sec<=10);
-    if(rem<=0){reveal();return;}
-    if(N()>0&&voted()>=N()){ if(!H.allIn)H.allIn=Date.now(); else if(Date.now()-H.allIn>1400){reveal();} } else H.allIn=0; }
+    if(rem<=0)lockVotes(); }
   const iv=setInterval(tick,250), iv2=setInterval(()=>{ updateCtl(); bus.emit(stateMsg()); },1000);
   window.addEventListener("load",tick);
   render(); broadcast(true);
@@ -637,7 +639,7 @@ function mountPlayer(root,o){
   o=o||{}; const solo=!!o.solo, total=o.teaser?1:SC.length, full=!o.frame;
   const bus=solo?null:createBus();
   const sv=load("qt-player")||{};
-  const P={pid:sv.pid||rid(),profile:sv.profile||null,votes:solo?{}:(sv.votes||{}),round:0,hphase:null,epoch:null,endsAt:0,secs:CFG.roundSeconds,n:0,rev:null,fin:null,sphase:"vote",lead:null,role:(sv.profile&&sv.profile.role)||"",err:""};
+  const P={pid:sv.pid||rid(),profile:sv.profile||null,votes:solo?{}:(sv.votes||{}),round:0,hphase:null,epoch:null,endsAt:0,locked:false,secs:CFG.roundSeconds,n:0,rev:null,fin:null,sphase:"vote",lead:null,role:(sv.profile&&sv.profile.role)||"",err:""};
   root.innerHTML=`<div class="skin" data-skin="acn" id="ps"></div>`; const ps=$("#ps",root);
   const persist=()=>save("qt-player",{pid:P.pid,profile:P.profile,votes:solo?{}:P.votes});
   const send=()=>{ if(bus&&P.profile)bus.emit({t:"p",pid:P.pid,profile:P.profile,v:P.votes}); };
@@ -654,12 +656,12 @@ function mountPlayer(root,o){
      ${P.err?`<p class="err">${esc(P.err)}</p>`:""}
      <button class="btn btn-p" id="jgo" type="button">${solo?"Start":"Join the session"}</button><p class="fine">No app or login required.</p></div>`; }
   function hWait(){ return `<div class="ph">${hdr("acn","")}<div class="wait"><span class="pulse"></span><h2>You’re in, ${esc((P.profile.name||"").split(" ")[0])}.</h2><p class="ph-s">${P.hphase?"The host will start round 1 shortly. Keep this screen open.":"Looking for the host screen. Keep this page open."}</p><p class="fine"><b id="wn">${P.n}</b> leaders in the room</p></div></div>`; }
-  function hVote(){ const s=SC[P.round], sel=P.votes[P.round];
+  function hVote(){ const s=SC[P.round], sel=P.votes[P.round], lk=!solo&&P.locked;
     const facts=solo?`<div class="facts">${s.facts.map(f=>`<div><span>${esc(T(f[0]))}</span><b class="${f[2]||""}">${esc(T(f[1]))}</b></div>`).join("")}</div>${s.cityRows?`<details><summary>City table (18 rows)</summary><table>${s.cityRows.map(r=>`<tr><td>${r[0]}</td><td style="text-align:right">${r[1]}%</td></tr>`).join("")}</table></details>`:""}`:`<p class="lookup">Look up. The dashboard is on the main screen.</p>`;
     return `<div class="ph">${hdr("acn","Round "+(P.round+1)+" of "+total)}<div class="tbar" id="pbar"><i id="pfill"></i></div><div class="tnum"><span>${esc(T(s.area))}</span><span><b id="pt">${P.secs}</b> s</span></div>
      <h2 class="ph-q">${esc(T(s.name))}</h2><p class="ph-qq">${esc(T(s.q))}</p>${facts}
-     <div class="opts">${s.opts.map((x,i)=>`<button class="opt ${sel===i?"sel":""}" data-o="${i}" type="button"><b>${LET[i]}</b><span>${esc(T(x.t))}</span></button>`).join("")}</div>
-     <p class="note" id="vn2">${sel!=null?"Answer recorded. You can change it until the clock ends.":"Tap an answer."}</p>${solo?`<button class="btn btn-p" id="lockb" type="button" ${sel==null?"disabled":""}>Lock in answer</button>`:""}</div>`; }
+     <div class="opts">${s.opts.map((x,i)=>`<button class="opt ${sel===i?"sel":""}" data-o="${i}" type="button"${lk?` disabled style="opacity:${sel===i?1:.45}"`:""}><b>${LET[i]}</b><span>${esc(T(x.t))}</span></button>`).join("")}</div>
+     <p class="note" id="vn2">${lk?(sel!=null?"Time’s up. Your answer is locked in. Look up for the reveal.":"Time’s up. Votes are locked. Look up for the reveal."):sel!=null?"Answer recorded. You can change it until the clock ends.":"Tap an answer."}</p>${solo?`<button class="btn btn-p" id="lockb" type="button" ${sel==null?"disabled":""}>Lock in answer</button>`:""}</div>`; }
   function hReveal(){ const s=SC[P.round],a=s.ai,r=roundResult(P.round,P.votes[P.round]); const aiN=AI_NETS[P.round];
     const done=totalFor(P.votes,P.round+1), aiRun=aiTotal(P.round+1);
     const vk=r.kind==="breach"?["breach","GUARDRAIL BREACHED"]:r.kind==="leak"?["leak","VALUE LEAKING"]:["clear","ALL GUARDRAILS CLEAR"];
@@ -701,7 +703,7 @@ function mountPlayer(root,o){
     if(v==="join"){ $("#jr",ps).addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;P.role=b.dataset.r;$("#jr",ps).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});
       $("#jgo",ps).addEventListener("click",()=>{ const name=$("#jn",ps).value.trim(),company=$("#jc",ps).value.trim(); if(!name||!company){P.err="Add your name and company to continue.";render();return;} P.err="";
         const sh=$("#js",ps); P.profile={name,company,role:P.role||"Other",show:sh?sh.checked:false}; persist(); if(solo){startRound(0);}else{send();render();} }); }
-    if(v==="vote"){ ps.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{ P.votes[P.round]=+b.dataset.o; persist(); ps.querySelectorAll(".opt").forEach(x=>x.classList.toggle("sel",x===b)); $("#vn2",ps).textContent="Answer recorded. You can change it until the clock ends."; const lb=$("#lockb",ps); if(lb)lb.disabled=false; send(); }));
+    if(v==="vote"){ ps.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{ if(!solo&&P.locked)return; P.votes[P.round]=+b.dataset.o; persist(); ps.querySelectorAll(".opt").forEach(x=>x.classList.toggle("sel",x===b)); $("#vn2",ps).textContent="Answer recorded. You can change it until the clock ends."; const lb=$("#lockb",ps); if(lb)lb.disabled=false; send(); }));
       const lb=$("#lockb",ps); if(lb)lb.addEventListener("click",toReveal); }
     if(v==="reveal"&&solo){ $("#nextb",ps).addEventListener("click",()=>{ if(P.round>=total-1){P.sphase="final";render();}else startRound(P.round+1); }); }
     if(v==="final"){ const cc=$("#lcty",ps); if(cc){ cc.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;P.leadDraft=Object.assign(P.leadDraft||{},{city:b.dataset.c});cc.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));}); }
@@ -720,7 +722,7 @@ function mountPlayer(root,o){
     if(v==="wait"){ const wn=$("#wn",ps); if(wn)wn.textContent=P.n; } }
   sT=setInterval(tick,250);
   if(bus){ bus.on(m=>{ if(m.t!=="state")return; const first=P.epoch!==m.epoch; if(P.epoch&&first){P.votes={};P.lead=null;persist();} P.epoch=m.epoch; const bchg=m.brand&&m.brand!==BRAND; if(bchg)BRAND=m.brand;
-      const changed=first||bchg||m.phase!==P.hphase||m.round!==P.round||(m.phase==="final"&&!P.fin); P.hphase=m.phase;P.round=m.round;P.endsAt=Date.now()+m.rem;P.secs=m.secs;P.n=m.n;P.rev=m.rev;P.fin=m.fin; if(first)send(); if(changed&&P.profile)render(); else tick(); }); }
+      const changed=first||bchg||m.phase!==P.hphase||m.round!==P.round||!!m.locked!==P.locked||(m.phase==="final"&&!P.fin); P.locked=!!m.locked; P.hphase=m.phase;P.round=m.round;P.endsAt=Date.now()+m.rem;P.secs=m.secs;P.n=m.n;P.rev=m.rev;P.fin=m.fin; if(first)send(); if(changed&&P.profile)render(); else tick(); }); }
   if(solo&&P.profile)startRound(0); else render();
   send();
   return {destroy(){clearInterval(sT);if(bus)bus.close();}};
